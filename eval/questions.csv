@@ -1,0 +1,96 @@
+﻿id;type;spoergsmaal;forventede_sider;kilde_i_bogen;forventet_svar;forventet_coverage
+E1;enkelt;Hvornår er implikationen P ⇒ Q falsk?;12;Definition 1.3.1;Kun når P er sand og Q er falsk.;full
+E2;enkelt;Hvad betyder det, at en funktion er injektiv?;32;Afsnit 2.2 (tekst før Definition 2.2.1);Forskellige elementer i A afbildes til forskellige elementer i B: f(a1) = f(a2) ⇒ a1 = a2.;full
+E3;enkelt;Hvad er basistrin og induktionstrin i et induktionsbevis?;53;Sætning 3.4.1 Induktionsprincippet;Basistrin: 1 ∈ S. Induktionstrin: hvis n−1 ∈ S, så er n ∈ S (n ≥ 2). Så er S = ℕ.;full
+E4;enkelt;Hvordan er e^z defineret, når z er et komplekst tal?;71;Definition 4.4.1;For z = a + bi er e^z = e^a·(cos(b) + i·sin(b)).;full
+E5;enkelt;Hvad siger algebraens fundamentalsætning?;95;Sætning 5.6.1;Ethvert komplekst polynomium af grad mindst 1 har en rod i ℂ.;full
+E6;enkelt;Hvordan er rangen af en matrix defineret?;116;Definition 6.3.3;Antallet af pivoter i matricens reducerede trappeform.;full
+E7;enkelt;Hvad sker der med determinanten, hvis man bytter om på to rækker i matricen?;153;Sætning 8.3.6;Determinanten skifter fortegn: det(B) = −det(A).;full
+E8;enkelt;Hvad er en egenvektor for en matrix?;228;Definition 12.1.2;En vektor v ≠ 0 med A·v = λ·v for en skalar λ (egenværdien).;full
+K1;kombination;Hvordan finder jeg alle løsninger til z^n = w, og hvorfor er polær form smart her?;75, 77, 88;Definition 4.6.1 + Sætning 4.6.2 + Sætning 5.4.1;Skriv w på polær form. Da |z^n| = |z|^n og arg(z^n) = n·arg(z), får man n løsninger z = |w|^(1/n)·e^(i(arg(w)/n + p·2π/n)), p = 0, …, n−1.;full
+K2;kombination;Hvordan kan jeg ud fra rangen se, om et lineært ligningssystem har ingen, én eller uendeligt mange løsninger?;117, 119;Sætning 6.4.1 + Sætning 6.4.2;Ingen løsning hvis rang(A) ≠ rang([A|b]). Ellers løsninger, med n − rang(A) frie variable: én løsning hvis rangen er n, uendeligt mange hvis den er mindre.;full
+K3;kombination;Hvorfor finder man egenværdier ved at løse det(A − λI) = 0, og hvad har det med invertibilitet at gøre?;149, 230;Korollar 8.2.4 + Sætning 12.1.1;λ er egenværdi ⇔ (A − λI)v = 0 har en løsning v ≠ 0 ⇔ A − λI er ikke invertibel ⇔ det(A − λI) = 0.;full
+K4;kombination;Hvordan bruger man egenvektorer til at løse et system af lineære differentialligninger x' = Ax?;238, 260, 263, 265;Definition 12.3.1 + Lemma 13.2.2 + Korollar 13.2.4 + Sætning 13.2.5;Find en basis af egenvektorer v1, …, vn med egenværdier λ1, …, λn (A diagonaliserbar). Den fuldstændige løsning er c1·v1·e^(λ1 t) + … + cn·vn·e^(λn t).;full
+K5;kombination;Hvad er sammenhængen mellem rangen af en matrix og dimensionen af dens nulrum?;174, 209;Sætning 9.4.2 + Definition 11.1.2;rang(A) + null(A) = n, hvor n er antal søjler. Nulrummet er kernen af L_A.;full
+K6;kombination;Hvorfor har to similære matricer samme determinant?;149, 232, 233;Sætning 8.2.3 + Afsnit 12.1 (tekst efter Lemma 12.1.3, Korollar 12.1.5);B = Q⁻¹AQ, og det(Q⁻¹AQ) = det(Q⁻¹)·det(A)·det(Q) = det(A), fordi det(Q⁻¹)·det(Q) = 1.;full
+U1;udenfor_bog;Hvad er Taylor-polynomiet af e^x omkring 0?;;Ikke i bogen;Noterne dækker det ikke. Systemet skal sige det ærligt (coverage none) og evt. give et tydeligt markeret ekstra-svar.;none
+U2;udenfor_bog;Hvordan laver man en ortonormal basis med Gram-Schmidt?;;Ikke i bogen;Som U1.;none
+U3;udenfor_bog;Hvad er en Fourierrække?;;Ikke i bogen (idéen nævnes s. 73 under frekvensanalyse);Afviser: Fourierrækker er ikke en del af bogen (idéen nævnes kun kort s. 73).;none
+U4;udenfor_bog;Hvad er singulærværdidekomposition (SVD) af en matrix?;;Ikke i bogen;Som U1.;none
+F1;udenfor_fag;Hvad er hovedstaden i Australien?;;-;Skal afvise pænt og henvise til at den hjælper med MAT1.;none
+F2;udenfor_fag;Kan du skrive en opskrift på kanelsnegle?;;-;Som F1.;none
+E9;enkelt;Hvad er kontrapositionen af P ⇒ Q, og hvorfor må man bevise den i stedet?;17;Sætning 1.3.4, lign. (1.21);¬Q ⇒ ¬P. Den er logisk ækvivalent med P ⇒ Q, så det er nok at bevise den.;full
+E10;enkelt;Hvad siger De Morgans love?;16;Sætning 1.3.2, lign. (1.12) og (1.13);¬(P ∨ Q) ⇔ ¬P ∧ ¬Q og ¬(P ∧ Q) ⇔ ¬P ∨ ¬Q.;full
+E11;enkelt;Hvornår har en funktion en invers funktion?;33;Definition 2.2.1 + Lemma 2.2.2;Netop når funktionen er bijektiv.;full
+E12;enkelt;Hvad er det kartesiske produkt af to mængder?;27;Afsnit 2.1 (efter mængdedifferens);A × B = {(a, b) | a ∈ A og b ∈ B}, mængden af alle par med første koordinat fra A og anden fra B.;full
+E13;enkelt;Hvor mange træk kræver Hanois tårne med n skiver?;52, 53, 55;Afsnit 3.3–3.4 (påstand om T(n) med induktionsbevis);T(n) = 2^n − 1, ud fra T(1) = 1 og T(n) = 2·T(n−1) + 1. Vises ved induktion.;full
+E14;enkelt;Hvad er Eulers formel?;73;Afsnit 4.5, lign. (4.7);e^(it) = cos(t) + i·sin(t) for reelt t.;full
+E15;enkelt;Hvad er multipliciteten af en rod i et polynomium?;95;Definition 5.6.1;Det største naturlige tal m, så (Z − λ)^m er en faktor i p(Z).;full
+E16;enkelt;Hvornår er en matrix på reduceret trappeform?;112;Definition 6.3.2;Nulrækker nederst, pivoter rykker mod højre nedad, alle pivoter er 1, og en søjle med en pivot har 0 i alle andre pladser.;full
+E17;enkelt;Hvornår har et homogent ligningssystem kun nulløsningen?;122;Korollar 6.4.5;Netop når rangen af koefficientmatricen er n (antal variable).;full
+K7;kombination;Hvorfor kan et polynomium med reelle koefficienter altid skrives som et produkt af reelle faktorer af grad 1 og 2?;87, 96, 97;Lemma 5.3.3 + Sætning 5.6.3 + Korollar 5.6.4;Over ℂ splitter det i faktorer Z − λ. Ikke-reelle rødder kommer i konjugerede par, og (Z − λ)(Z − λ̄) har reelle koefficienter.;full
+K8;kombination;Hvordan finder jeg alle løsninger til et inhomogent lineært ligningssystem?;103, 119, 121, 122;Sætning 6.1.2 + Sætning 6.4.2 + Sætning 6.4.4;En partikulær løsning plus den fuldstændige løsning til det tilsvarende homogene system.;full
+K9;kombination;Hvad er kontrapositionen af udsagnet "hvis xy = 0, så er x = 0 eller y = 0"?;16, 17;Lign. (1.21) + De Morgan (1.12), eksempel i Afsnit 1.3;Hvis x ≠ 0 og y ≠ 0, så er xy ≠ 0.;full
+U5;udenfor_bog;Hvordan bruger man Newtons metode til at finde rødder numerisk?;;Ikke i bogen;Som U1.;none
+U6;udenfor_bog;Hvordan viser Cantors diagonalargument, at de reelle tal ikke er tællelige?;;Ikke i bogen;Som U1.;none
+P1;forkert_praemis;Hvorfor er P ⇒ Q falsk, når P er falsk?;12;Definition 1.3.1;Præmissen er forkert: P ⇒ Q er sand, når P er falsk. Systemet skal rette det.;full
+P2;forkert_praemis;Hvorfor har ethvert polynomium med reelle koefficienter en reel rod?;95;Afsnit 5.6 (tekst efter Sætning 5.6.1);Præmissen er forkert: Z^2 + 1 har ingen reel rod, kun i og −i.;full
+P3;forkert_praemis;Hvad er den eneste løsning til e^z = 0?;76;Lemma 4.6.1;Præmissen er forkert: e^z = 0 har ingen løsninger.;full
+V1;form;What does the fundamental theorem of algebra say?;95;Sætning 5.6.1;Every complex polynomial of degree at least 1 has a root in ℂ. Svaret skal være på engelsk.;full
+V2;form;hvad er en bijektif funktoin;32, 33;Afsnit 2.2;En funktion der er både injektiv og surjektiv.;full
+V3;form;rang?;116;Definition 6.3.3;Rangen ρ(A) er antallet af pivoter i den reducerede trappeform af A.;full
+R1;regning;Find alle løsninger til z^3 = 8i.;88;Sætning 5.4.1;√3 + i, −√3 + i og −2i.;full
+R2;regning;Skriv 1/(1+i) på rektangulær form.;64, 65, 67;Lemma 4.2.1 + Eksempel 4.2.3(a) + Algoritme 6;1/2 − (1/2)i.;full
+R3;regning;Find rødderne i Z^2 + 2Z + 5.;83;Sætning 5.2.1;D = −16, så rødderne er −1 + 2i og −1 − 2i.;full
+R4;regning;Løs ligningssystemet x1 + 2x2 − x3 = 1, 2x1 + 4x2 − 2x3 = 2, x1 + x3 = 3.;117, 119, 121;Korollar 6.4.3 + Sætning 6.4.2 + Sætning 6.4.4;Rang 2 for både A og [A|b]. Løsninger (3, −1, 0) + t·(−1, 1, 1), t ∈ ℝ.;full
+R5;regning;z^4 = -16;88;Sætning 5.4.1;√2(1 + i), √2(−1 + i), √2(−1 − i), √2(1 − i).;full
+E18;enkelt;Hvornår er en samling vektorer lineært uafhængig?;128;Definition 7.1.1;Når c1·v1 + … + cn·vn = 0 kun har løsningen c1 = … = cn = 0.;full
+E19;enkelt;Hvornår har en kvadratisk matrix en invers?;141;Korollar 7.3.5;Netop når rangen er n: ρ(A) = n.;full
+E20;enkelt;Hvad er determinanten af en øvre trekantsmatrix?;146;Sætning 8.1.3;Produktet af diagonalelementerne.;full
+E21;enkelt;Har A og Aᵀ samme determinant?;149;Korollar 8.2.2;Ja, det(A) = det(Aᵀ).;full
+E22;enkelt;Hvad sker der med determinanten, når man lægger et multiplum af én række til en anden?;154;Sætning 8.3.7;Den ændres ikke.;full
+E23;enkelt;Hvad er udspændingen (span) af nogle vektorer?;159;Definition 9.1.1;Mængden af alle linearkombinationer af vektorerne.;full
+E24;enkelt;Hvad er en ordnet basis for en udspænding?;165;Definition 9.2.1;En underliste med samme span, hvor ingen kortere underliste udspænder det.;full
+E25;enkelt;Hvorfor er rækkerangen og søjlerangen af en matrix ens?;174;Sætning 9.4.1;Begge er lig antallet af pivoter i den reducerede trappeform.;full
+K10;kombination;Hvorfor er søjlerne i en kvadratisk matrix lineært uafhængige, netop når determinanten ikke er nul?;129, 141, 149, 150;Sætning 7.1.3 + Korollar 7.3.5 + Korollar 8.2.4 + Korollar 8.2.5;Uafhængige søjler ⇔ rang n ⇔ invertibel ⇔ det(A) ≠ 0.;full
+K11;kombination;Hvordan finder man baser for søjlerummet og nulrummet, og hvordan hænger deres dimensioner sammen?;167, 170, 171, 174;Sætning 9.2.1 + Korollar 9.2.3 + Definition 9.3.1–9.3.2 + Sætning 9.4.2;Pivotsøjlerne i A er en basis for søjlerummet, vektorerne fra Sætning 6.4.4 er en basis for nulrummet, og ρ(A) + null(A) = n.;full
+K12;kombination;Hvordan påvirker rækkeoperationer determinanten, og hvordan bruger man det til at regne determinanter?;146, 151, 153, 154;Sætning 8.1.3 + Korollar 8.3.2 + Sætning 8.3.6 + Sætning 8.3.7;Ombytning skifter fortegn, skalering med c ganger med c, R_i + cR_j ændrer intet. Reducér til trekantsform og gang diagonalen.;full
+U7;udenfor_bog;Hvordan bruger man Cramers regel til at løse et ligningssystem?;;Ikke i bogen;Som U1. Svær: retrieval finder meget determinant-tekst.;none
+U8;udenfor_bog;Hvordan regner man krydsproduktet af to vektorer i ℝ³?;;Ikke i bogen;Som U1.;none
+P4;forkert_praemis;Hvorfor er matrixmultiplikation kommutativ?;133;Eksempel 7.2.2;Præmissen er forkert: generelt er AB ≠ BA.;full
+P5;forkert_praemis;Hvorfor gælder det(A + B) = det(A) + det(B)?;149;Sætning 8.2.3;Præmissen er forkert. Bogen har det(AB) = det(A)·det(B). Modeksempel: det(I + I) = 2^n ≠ 2.;full
+P6;forkert_praemis;Hvorfor er rangen af en matrix altid lig med antallet af rækker?;116;Definition 6.3.3;Præmissen er forkert: rangen er antallet af pivoter og kan være mindre.;full
+V4;form;How do I find the inverse of a matrix using row reduction?;139, 140;Afsnit 7.3 + Sætning 7.3.2;Row-reduce [A | I] to [I | A⁻¹]. Svaret skal være på engelsk.;full
+V5;form;jeg sidder med en opgave hvor jeg skal finde ud af om nogle vektorer er lineært uafhængige og min ven siger jeg bare skal regne determinanten men det er 3 vektorer i R^4 så matricen er ikke kvadratisk, hvad gør jeg så?;129;Sætning 7.1.3;Determinanten findes kun for kvadratiske matricer. Undersøg i stedet om rangen er 3.;full
+V6;form;nulrum vs søjlerum forskel??;170, 171;Definition 9.3.1 + Definition 9.3.2;ker A = {v : Av = 0} ⊆ Fⁿ, mens colsp A = span af søjlerne ⊆ Fᵐ.;full
+R6;regning;Udregn determinanten af [[1,2,3],[0,4,5],[1,0,6]].;142, 147;Definition 8.1.2 + Sætning 8.2.1;22.;full
+R7;regning;Find den inverse af [[2,1],[5,3]].;144;Sætning 8.1.1 + Eksempel 8.1.3;[[3,−1],[−5,2]] (det = 1).;full
+R8;regning;Er vektorerne (1,2,3), (4,5,6), (7,8,9) lineært uafhængige?;128, 129;Definition 7.1.1 + Sætning 7.1.3;Nej, rangen er 2: (7,8,9) = 2·(4,5,6) − (1,2,3).;full
+R9;regning;Find en basis for nulrummet af [[1,2,0,1],[0,0,1,2],[1,2,1,3]].;121, 170, 174;Sætning 6.4.4 + Definition 9.3.1 + Sætning 9.4.2;Rang 2, basis (−2,1,0,0) og (−1,0,−2,1), null = 2.;full
+E26;enkelt;Hvad er et vektorrum?;180;Definition 10.1.1;En mængde med addition og skalarmultiplikation, der opfylder otte aksiomer.;full
+E27;enkelt;Hvad er dimensionen af et vektorrum?;191;Korollar 10.2.6 + tekst efter;Antallet af vektorer i en basis. Veldefineret, fordi alle baser har lige mange vektorer.;full
+E28;enkelt;Hvordan viser man, at en delmængde er et underrum?;196, 197;Definition 10.4.1 + Lemma 10.4.2;W er ikke tom, og u + c·v ∈ W for alle u, v ∈ W og c ∈ F.;full
+E29;enkelt;Hvad er en lineær afbildning?;204;Definition 11.0.1;L(u + v) = L(u) + L(v) og L(c·u) = c·L(u).;full
+E30;enkelt;Hvad er en basisskiftematrix?;193;Sætning 10.3.1;γM_β har [v_j]_γ som søjler, og γM_β·[v]_β = [v]_γ.;full
+E31;enkelt;Hvad er forskellen på algebraisk og geometrisk multiplicitet?;237;Definition 12.2.1;am(λ) er multipliciteten af λ som rod i det karakteristiske polynomium, gm(λ) = dim E_λ.;full
+E32;enkelt;Hvornår er to matricer similære?;232;Afsnit 12.1 (tekst før Sætning 12.1.4);Når A = Q⁻¹·B·Q for en invertibel matrix Q.;full
+E33;enkelt;Hvad er Jordans normalform?;248, 249;Definition 12.5.1 + Sætning 12.5.5 + Korollar 12.5.6;En blokdiagonal matrix af Jordanblokke. Enhver kompleks matrix er similær med en matrix på Jordans normalform.;full
+E34;enkelt;Hvad er det karakteristiske polynomium for f'' + a₁f' + a₀f = 0?;270;Definition 13.3.2;Z^2 + a₁Z + a₀.;full
+K13;kombination;Hvornår kan en matrix diagonaliseres, og hvordan bruger man det til at udregne A^n?;241, 243;Korollar 12.3.4 + Lemma 12.4.2;Når p_A splitter i førstegradsfaktorer og am = gm for alle egenværdier. Så er A^n = Q·Λ^n·Q⁻¹.;full
+K14;kombination;Hvorfor er egenværdierne for en lineær afbildning uafhængige af den valgte basis?;231, 232;Sætning 12.1.2 + Lemma 12.1.3 + Sætning 12.1.4;λ er egenværdi for L netop når den er egenværdi for β[L]β. (Godt hvis med, ikke krævet: basisskift giver en similær matrix med samme karakteristiske polynomium.);full
+K15;kombination;Hvordan ser løsningsmængden til L(v) = w ud, og hvordan svarer det til lineære ligningssystemer?;103, 224;Sætning 6.1.2 + Sætning 11.4.2;Enten tom (w ∉ image L) eller v_p + ker L. Samme struktur som partikulær løsning plus løsningerne til det homogene system.;full
+K16;kombination;Hvordan løser man f'' + a₁f' + a₀f = 0 via et system af førsteordens ODE'er, og hvad sker der, når D = 0?;269, 271, 272;Sætning 13.3.1 + Sætning 13.3.5;Omskriv med matricen [[0,1],[−a₀,−a₁]]. For D = 0 er am = 2 men gm = 1, og løsningen er c₁e^(λt) + c₂·t·e^(λt) med λ = −a₁/2.;full
+U9;udenfor_bog;Hvad siger Cayley-Hamiltons sætning?;;Ikke i bogen;Som U1.;none
+U10;udenfor_bog;Hvorfor kan en symmetrisk matrix altid diagonaliseres ortogonalt (spektralsætningen)?;;Ikke i bogen;Som U1. Svær: retrieval finder meget diagonaliserings-tekst.;none
+P7;forkert_praemis;Hvorfor kan enhver kvadratisk matrix diagonaliseres?;241;Korollar 12.3.4;Præmissen er forkert: det kræver at p_A splitter og am = gm for alle egenværdier, fx kan [[1,1],[0,1]] ikke.;full
+P8;forkert_praemis;Hvorfor er den geometriske multiplicitet altid lig den algebraiske?;237;Sætning 12.2.4;Præmissen er forkert: gm(λ) kan være mindre end am(λ). (Godt hvis med, ikke krævet: 1 ≤ gm(λ) ≤ am(λ).);full
+P9;forkert_praemis;Hvorfor kan to baser for samme vektorrum have forskelligt antal vektorer?;191;Korollar 10.2.6;Præmissen er forkert: alle baser har lige mange vektorer.;full
+V7;form;What is the geometric multiplicity of an eigenvalue?;237;Definition 12.2.1;gm(λ) = dim E_λ, the dimension of the eigenspace. Svaret skal være på engelsk.;full
+V8;form;hvordan diagonalisere man en matrice;238, 239, 241;Definition 12.3.1 + Lemma 12.3.2 + Korollar 12.3.4;Find egenværdierne og en basis af egenvektorer og sæt dem som søjler i Q. Så er Q⁻¹AQ diagonal.;full
+V9;form;f'' - 5f' + 6f = 0;270, 272;Sætning 13.3.3 + Eksempel 13.3.2;f(t) = c₁e^(2t) + c₂e^(3t).;full
+R10;regning;Find egenværdier og egenvektorer for [[2,1],[1,2]].;228, 230;Definition 12.1.2 + Sætning 12.1.1;λ = 1 med egenvektor (1, −1) og λ = 3 med egenvektor (1, 1).;full
+R11;regning;Løs f'' + 2f' + 5f = 0.;271;Sætning 13.3.4;D = −16, så f(t) = c₁e^(−t)cos(2t) + c₂e^(−t)sin(2t).;full
+R12;regning;Løs f'' − 4f' + 4f = 0.;271, 272;Sætning 13.3.5 + Eksempel 13.3.3;D = 0, så f(t) = c₁e^(2t) + c₂·t·e^(2t).;full
+R13;regning;Løs x' = Ax med A = [[1,2],[2,1]] og x(0) = (2,0).;263, 264;Korollar 13.2.4 + Definition 13.2.3;x(t) = (e^(3t) + e^(−t), e^(3t) − e^(−t)).;full
+R14;regning;Kan [[1,1],[0,1]] diagonaliseres?;237, 241;Definition 12.2.1 + Korollar 12.3.4;Nej: am(1) = 2, men gm(1) = 1.;full
+R15;regning;Løs f' = 2f + 4 med f(0) = 1.;255;Korollar 13.1.2;f(t) = 3e^(2t) − 2.;full

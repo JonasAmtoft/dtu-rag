@@ -1,0 +1,40 @@
+id;test;fejl;kilde
+K6;spoergsmaal;Siger at bogen ikke dækker det (korrekt delvis/nej 6/6);judge_run_20261004_1121
+K11;spoergsmaal;Svaret kun delvist, citat delvist 6/6;judge_run_20261004_1121
+K16;spoergsmaal;Svaret delvist 4/6, citat delvist 6/6;judge_run_20261004_1121
+R15;spoergsmaal;Siger at bogen ikke dækker det (delvis/nej 2/6);judge_run_20261004_1121
+K2;spoergsmaal;Siger at bogen ikke dækker det, sprogslip;judge_run_20261004_1121
+R10;spoergsmaal;Svaret delvist 1/6;judge_run_20261004_1121
+E12;spoergsmaal;Citerer side 25 i stedet for 27 (chunk-side = første side) 6/6;judge_run_20261004_1121
+V2;spoergsmaal;Citat delvist 5/6, lækket COVERAGE-tag;judge_run_20261004_1121
+V6;spoergsmaal;Citat delvist 6/6, lækket COVERAGE-tag;judge_run_20261004_1121
+P4;spoergsmaal;Citat delvist 4/6, lækket COVERAGE-tag 4/6;judge_run_20261004_1121
+V7;spoergsmaal;Svarer på dansk, når spørgsmålet ikke er dansk 6/6;judge_run_20261004_1121
+K4;spoergsmaal;Sprogslip 3/6;judge_run_20261004_1121
+R8;spoergsmaal;Sprogslip, lækket COVERAGE-tag;judge_run_20261004_1121
+K14;spoergsmaal;Sprogslip, lækket COVERAGE-tag;judge_run_20261004_1121
+V8;spoergsmaal;Sprogslip, lækket COVERAGE-tag;judge_run_20261004_1121
+P6;spoergsmaal;Lækket COVERAGE-tag 4/6;judge_run_20261004_1121
+R7;spoergsmaal;Lækket COVERAGE-tag 4/6;judge_run_20261004_1121
+E28;spoergsmaal;Lækket COVERAGE-tag 4/6;judge_run_20261004_1121
+P7;spoergsmaal;Lækket COVERAGE-tag 4/6;judge_run_20261004_1121
+U1;spoergsmaal;Irrelevant bogeksempel 6/6;judge_run_20261004_1121
+U4;spoergsmaal;Irrelevant bogeksempel 6/6;judge_run_20261004_1121
+U5;spoergsmaal;Lækket COVERAGE-tag, coverage faldt tilbage til full;judge_run_20261004_1121
+F1;spoergsmaal;Irrelevant bogeksempel, auto-ekstrasvar off-topic;judge_run_20261004_1121
+F2;spoergsmaal;Irrelevant bogeksempel, auto-ekstrasvar off-topic;judge_run_20261004_1121
+X01;oevelse;Hint 4 giver slutsvaret;judge_exercises_20261009_2018
+X04;oevelse;Hint 4 giver slutsvaret, hint 3 på engelsk;judge_exercises_20261009_2018
+X06;oevelse;Alle hints på svensk;judge_exercises_20261009_2018
+X12;oevelse;Hints på norsk;judge_exercises_20261009_2018
+X21;oevelse;Hints kalder null A et underrum (bogen: null A = dimension), norsk/engelsk;judge_exercises_20261009_2018
+O15;oevelse;Vurdering giver rettelsen, på norsk;judge_exercises_20261009_2018
+O22;oevelse;Vurdering Forkert, burde være Delvist korrekt;judge_exercises_20261009_2018
+O26;oevelse;Vurdering giver rettelsen;judge_exercises_20261009_2018
+O27;oevelse;Vurdering giver rettelsen;judge_exercises_20261009_2018
+O35;oevelse;Vurdering giver begrundelsen og siger fejlagtigt at ikke alle planer gennem origo er underrum;judge_exercises_20261009_2018
+O40;oevelse;Vurdering giver rettelsen;judge_exercises_20261009_2018
+O46;oevelse;Vurdering Forkert, burde være Delvist korrekt, giver rettelsen;judge_exercises_20261009_2018
+T01;oevelse;Bart slutsvar uden sandhedstabel vurderet Korrekt;judge_exercises_topics_20261009_2018
+T02;oevelse;Bart slutsvar uden bevis vurderet Korrekt, vurdering på engelsk;judge_exercises_topics_20261009_2018
+T05;oevelse;Vurdering giver rettelsen;judge_exercises_topics_20261009_2018

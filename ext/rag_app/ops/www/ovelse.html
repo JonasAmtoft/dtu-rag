@@ -1,0 +1,1894 @@
+<!doctype html>
+<html lang="da">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Øvelsesrum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ui.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
+      chtml: {
+        mtextInheritFont: true
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    /* Page layout; shared components are in ui.css */
+    .title { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+    .muted { font-size: 14px; color: var(--color-ink-dim); }
+    .small { font-size: 13px; color: var(--color-ink-dim); }
+    .waiting::before { content: "●"; display: inline-block; margin-right: 6px; color: var(--color-accent); animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) { .waiting::before { animation: none; } }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn.locked { background: var(--color-inset); border-color: var(--color-rule); color: var(--color-ink-subtle); }
+    .accordion-head.locked { color: var(--color-ink-subtle); }
+    .btn.locked::before, .accordion-head.locked > span:first-child::before {
+      display: inline-block; margin-right: 6px; vertical-align: -1px;
+      content: ""; width: 12px; height: 12px; background: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    /* App shell */
+    body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    header { flex: none; min-height: 56px; box-sizing: border-box; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: var(--color-surface); border-bottom: 1px solid var(--color-rule); }
+    header .title { font-size: 16px; }
+    #topicRow, #ownRow { flex: 1 1 360px; justify-content: flex-end; flex-wrap: nowrap; }
+    #topicBox { flex: 1 1 auto; min-width: 0; max-width: 640px; }
+    #topic { width: 100%; }
+    #chapterMenu { width: 100%; }
+    #menuBtn, #bookBtn { display: none; }
+
+    .layout { flex: 1 1 auto; min-height: 0; display: flex; }
+    .side { flex: 0 0 var(--sidebar-w); box-sizing: border-box; background: var(--color-surface); border-right: 1px solid var(--color-rule); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+    .side-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 6px 10px; }
+    #historyList { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .side-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--color-rule); }
+    .empty { padding: 4px 10px; font-size: 13px; color: var(--color-ink-subtle); }
+    .rail { flex: 0 0 56px; box-sizing: border-box; background: var(--color-surface); border-right: 1px solid var(--color-rule); padding: 12px 0; display: flex; justify-content: center; align-items: flex-start; }
+    .scrim { display: none; }
+
+    main { flex: 1 1 0; min-width: 0; overflow-y: auto; }
+    .content { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
+    .work { min-width: 0; background: var(--color-elevated); border: 1px solid var(--color-rule); border-radius: var(--r-surface); box-shadow: var(--shadow-xs); }
+    .problem { padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+    #draft.dragging .composer { border-style: dashed; border-color: var(--color-accent); }
+    .thumb { position: relative; align-self: flex-start; margin: 2px 6px 0; }
+    .thumb img { display: block; max-width: 160px; max-height: 72px; border: 1px solid var(--color-rule); border-radius: var(--r-control); }
+    .thumb .icon-btn { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border: 1px solid var(--color-rule-strong); border-radius: 999px; background: var(--color-elevated); }
+    .thumb .icon-btn svg { width: 12px; height: 12px; }
+    #problemText { font-size: 17px; line-height: 1.6; }
+    #problemText p { margin: 0 0 8px; }
+    .verdict { background: var(--color-elevated); border: 1px solid var(--color-rule); border-left: 3px solid var(--color-accent); border-radius: var(--r-control); padding: 14px 18px; margin-top: 4px; }
+    #feedback .verdict:not(.error) { background: var(--color-accent-soft); border-color: transparent; }
+    #feedback:empty { display: none; }
+    #steps .accordion-item[data-level="4"] { margin-top: 8px; background: var(--color-accent-soft); border-color: transparent; }
+    #steps .accordion-item[data-level="4"] .accordion-head:not(.locked) { color: var(--color-accent); }
+    .verdict .badge { font-size: 13px; font-weight: 600; padding: 2px 10px; }
+    .verdict p { margin: 8px 0 0; }
+    .accordion-body > p:first-child, .accordion-body > .waiting:first-child { margin-top: 0; }
+    mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+    #similarRow { border-top: 1px solid var(--color-accent-wash); padding-top: 14px; }
+    .verdict.error { border-left-color: var(--color-danger); }
+    .verdict.error .btn { margin-top: 10px; }
+    #problemError:empty { display: none; }
+    .notice { margin: 0 24px 24px; font-size: 14px; color: var(--color-warning); background: var(--color-warning-soft); border-radius: var(--r-control); padding: 8px 12px; }
+    .notice.error { color: var(--color-danger); background: var(--color-danger-soft); border: 1px solid var(--color-danger); }
+    .answer-zone { border-top: 1px solid var(--color-rule); background: var(--color-surface); border-radius: 0 0 var(--r-surface) var(--r-surface); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Book panel */
+    .book-pane { flex: 0 0 min(440px, 38%); min-width: 0; box-sizing: border-box; background: var(--color-surface); border-left: 1px solid var(--color-rule); display: flex; flex-direction: column; }
+    .book-pane.wide { flex-basis: 55%; }
+    .pane-bar { flex: none; padding: 8px 12px; border-bottom: 1px solid var(--color-rule); display: flex; align-items: center; gap: 8px; }
+    .pane-bar .grow { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #askView { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    .ask-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .ask-foot { flex: none; padding: 8px 10px; border-top: 1px solid var(--color-rule); }
+    #pdfView { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
+    #pdfBox { position: absolute; inset: 0; overflow: auto; background: var(--color-inset); }
+    .pdfBand { position: absolute; z-index: 1; pointer-events: none; width: 8px; border-left: 3px solid rgba(220, 38, 38, 0.75); }
+    .pdfBand.opens { border-top: 3px solid rgba(220, 38, 38, 0.75); }
+    .pdfBand.closes { border-bottom: 3px solid rgba(220, 38, 38, 0.75); }
+    #pdfError { margin: 16px; }
+    #q { flex: 1 1 auto; min-width: 0; }
+    .qa { border: 1px solid var(--color-rule); border-radius: var(--r-control); padding: 12px 14px; margin-bottom: 10px; }
+    .qa.flash { border-color: var(--color-accent); background: var(--color-accent-soft); }
+    .qa .question { font-weight: 600; padding-bottom: 8px; border-bottom: 1px solid var(--color-rule); }
+    .qa p { margin: 8px 0 0; }
+    .qa .badge { margin-top: 8px; }
+
+    a.term { text-decoration: underline dotted; text-underline-offset: 3px; }
+
+    .lang-switch { display: flex; align-items: center; gap: 12px; }
+    .lang-switch button { display: block; width: 20px; height: 15px; padding: 0; border: 0; border-radius: 2px; overflow: hidden; background: none; cursor: pointer; opacity: 0.45; transition: opacity var(--t-base); }
+    .lang-switch button:hover, .lang-switch button[aria-current="true"] { opacity: 1; }
+    .lang-switch svg { display: block; width: 100%; height: 100%; }
+
+    .history-item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; margin-bottom: 2px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--color-ink); transition: background var(--t-fast); }
+    .history-item:hover:not(:disabled), .history-item.current { background: var(--color-hover-wash); }
+    .history-item .what { display: flex; flex-direction: column; min-width: 0; }
+    .history-item .name, .history-item .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-item .name { font-size: 14px; font-weight: 500; }
+    .history-item .title { font-size: 13px; font-weight: 400; color: var(--color-ink-dim); }
+    .history-item .badge { flex: none; }
+
+    /* Narrow screens */
+    @media (max-width: 1099px) {
+      #bookBtn { display: inline-flex; }
+      .scrim { display: block; position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / 0.32); }
+      .book-pane { position: fixed; z-index: 35; top: 0; bottom: 0; right: 0; width: min(560px, 100vw); border-left: 0; box-shadow: var(--shadow-lg); }
+    }
+
+    /* Phones */
+    @media (max-width: 767px) {
+      #menuBtn { display: inline-flex; }
+      .rail { display: none; }
+      .side { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(var(--sidebar-w), 85vw); box-shadow: var(--shadow-lg); transform: translateX(-100%); visibility: hidden; transition: transform var(--t-base), visibility var(--t-base); }
+      .side.open { transform: none; visibility: visible; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <button id="menuBtn" class="icon-btn" type="button" aria-label="Vis dine opgaver" title="Dine opgaver" data-i18n-aria-label="showSide" data-i18n-title="yourProblems">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    </button>
+    <div class="title" data-i18n="title">Øvelsesrum</div>
+    <div class="dropdown">
+      <button id="courseBtn" class="btn" type="button" aria-haspopup="listbox" aria-label="Kursus" title="Kursus" data-i18n-aria-label="course" data-i18n-title="course">
+        <span id="courseLabel">Alle kurser</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+      <div id="courseMenu" class="menu" role="listbox" aria-label="Kursus" data-i18n-aria-label="course" hidden></div>
+    </div>
+    <div class="segmented" role="tablist" aria-label="Hvor kommer opgaven fra?" data-i18n-aria-label="source">
+      <button id="topicTab" role="tab" type="button" data-i18n="topicTab">Øv et emne</button>
+      <button id="ownTab" role="tab" type="button" data-i18n="ownTab">Min egen opgave</button>
+    </div>
+
+    <div id="topicRow" class="row">
+      <div id="topicBox" class="dropdown">
+        <input id="topic" class="field" type="text" autocomplete="off" role="combobox" aria-controls="chapterMenu" aria-label="Emne" placeholder="Vælg et kapitel, eller skriv hvad du vil øve" data-i18n-aria-label="topic" data-i18n-placeholder="topicHint">
+        <div id="chapterMenu" class="menu" role="listbox" aria-label="Kapitler" data-i18n-aria-label="chapters" hidden></div>
+      </div>
+      <button id="newProblemBtn" class="btn primary" type="button" data-i18n="newProblem">Ny opgave</button>
+    </div>
+
+    <div id="ownRow" class="row">
+      <button id="newOwnBtn" class="btn primary" type="button" data-i18n="newOwn">Indsæt en ny opgave</button>
+    </div>
+    <button id="bookBtn" class="btn" type="button" data-i18n="book">Bogen</button>
+    <nav id="langSwitch" class="lang-switch" aria-label="Sprog" data-i18n-aria-label="language">
+      <button type="button" data-lang="da" aria-label="Dansk" title="Dansk">
+        <svg viewBox="0 0 28 21" aria-hidden="true"><rect width="28" height="21" fill="#C8102E"></rect><path d="M8 0h4v21H8zM0 8.5h28v4H0z" fill="#fff"></path></svg>
+      </button>
+      <button type="button" data-lang="en" aria-label="English" title="English">
+        <svg viewBox="0 0 40 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="40" height="30" fill="#012169"></rect><path d="M0 0l40 30M40 0L0 30" stroke="#fff" stroke-width="6"></path><path d="M0 0l40 30M40 0L0 30" stroke="#C8102E" stroke-width="2"></path><path d="M20 0v30M0 15h40" stroke="#fff" stroke-width="10"></path><path d="M20 0v30M0 15h40" stroke="#C8102E" stroke-width="6"></path></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <div id="scrim" class="scrim"></div>
+    <nav id="side" class="side" aria-label="Dine opgaver" data-i18n-aria-label="yourProblems">
+      <div class="side-head">
+        <div class="ds-eyebrow" data-i18n="yourProblems">Dine opgaver</div>
+        <button id="hideSideBtn" class="icon-btn" type="button" aria-label="Skjul dine opgaver" title="Skjul" data-i18n-aria-label="hideSide" data-i18n-title="hide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M16 10l-2 2 2 2"></path></svg>
+        </button>
+      </div>
+      <div id="historyList"></div>
+      <div id="sideFoot" class="side-foot">
+        <button id="deleteBtn" class="btn ghost sm" type="button" style="align-self: flex-start;" data-i18n="deleteHistory">Slet historik</button>
+        <div id="confirmDelete" class="notice error" role="alert" style="margin: 0;">
+          <span data-i18n="deleteWarning">Alle opgaver, svar og spørgsmål til bogen slettes fra denne browser. Det kan ikke fortrydes.</span>
+          <div class="row" style="margin-top: 8px;">
+            <button id="doDeleteBtn" class="btn danger sm" type="button" data-i18n="deleteAll">Slet alt</button>
+            <button id="cancelDeleteBtn" class="btn sm" type="button" data-i18n="cancel">Annuller</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <nav id="rail" class="rail" aria-label="Dine opgaver" data-i18n-aria-label="yourProblems">
+      <button id="showSideBtn" class="icon-btn" type="button" aria-label="Vis dine opgaver" title="Dine opgaver" data-i18n-aria-label="showSide" data-i18n-title="yourProblems">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M14 10l2 2-2 2"></path></svg>
+      </button>
+    </nav>
+
+    <main id="main">
+      <div class="content">
+      <section class="work">
+        <div id="draft" class="problem">
+          <label for="ownText" class="ds-eyebrow" data-i18n="ownHead">Ny opgave · din egen opgave</label>
+          <div class="composer">
+            <div id="imagePreview" class="thumb" hidden>
+              <img id="imageThumb" alt="">
+              <button id="removeImageBtn" class="icon-btn" type="button" aria-label="Fjern billedet" data-tip="Fjern billedet" data-i18n-aria-label="removeImage" data-i18n-tip="removeImage">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+              </button>
+            </div>
+            <textarea id="ownText" class="composer-input" rows="3"></textarea>
+            <div class="composer-row">
+              <button id="attachBtn" class="icon-btn" type="button" aria-label="Vedhæft billede" data-tip="Vedhæft billede · eller Ctrl+V" data-i18n-aria-label="attachImage" data-i18n-tip="attachTip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+              </button>
+              <input id="imageInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+              <button id="useOwnBtn" class="btn primary sm" type="button" data-tip="Ctrl+Enter" data-i18n="startOwn">Start på opgaven</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="working">
+          <div class="problem">
+            <div id="problemLabel" class="ds-eyebrow">Opgave</div>
+            <div id="problemText" class="muted">Vælg et emne og tryk "Ny opgave", eller indsæt din egen opgave.</div>
+            <div id="statusDone" class="small"></div>
+            <div id="status" class="small"></div>
+            <div id="problemError"></div>
+          </div>
+
+          <div class="answer-zone">
+            <div class="composer">
+              <textarea id="answer" class="composer-input" rows="2" aria-label="Dit svar" placeholder="Skriv din udregning og dit resultat her …" data-i18n-aria-label="yourAnswer" data-i18n-placeholder="answerHint"></textarea>
+              <div class="composer-row">
+                <button id="checkBtn" class="btn primary sm" type="button" data-i18n="check">Tjek mit svar</button>
+              </div>
+            </div>
+
+            <div id="feedback"></div>
+
+            <div>
+              <div class="ds-eyebrow" style="margin-bottom: 8px;" data-i18n="help">Hjælp</div>
+              <div id="steps" class="accordion spaced">
+                <div class="accordion-item" data-level="1">
+                  <button class="accordion-head" type="button" data-level="1"><span>Hint 1</span><span class="note"></span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                  <div class="accordion-body"></div>
+                </div>
+                <div class="accordion-item" data-level="2">
+                  <button class="accordion-head" type="button" data-level="2"><span>Hint 2</span><span class="note"></span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                  <div class="accordion-body"></div>
+                </div>
+                <div class="accordion-item" data-level="3">
+                  <button class="accordion-head" type="button" data-level="3"><span>Hint 3</span><span class="note"></span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                  <div class="accordion-body"></div>
+                </div>
+                <div class="accordion-item" data-level="4">
+                  <button class="accordion-head" type="button" data-level="4"><span data-i18n="solution">Løsning</span><span class="note"></span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                  <div class="accordion-body">
+                    <div id="solutionText"></div>
+                    <div id="similarRow" class="row" style="margin-top: 16px;">
+                      <div style="flex: 1 1 260px;" data-i18n="understood">Har du forstået løsningen? Prøv en opgave af samme type, før du går videre.</div>
+                      <button id="similarBtn" class="btn primary" type="button" data-i18n="trySimilar">Prøv en lignende opgave</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="notice" class="notice" role="status"></div>
+      </section>
+      </div>
+    </main>
+
+    <aside id="bookPane" class="book-pane" aria-label="Bogen" data-i18n-aria-label="book">
+      <div class="pane-bar">
+        <div class="segmented" role="tablist" aria-label="Bogen" data-i18n-aria-label="book">
+          <button id="askTab" role="tab" type="button" data-i18n="ask">Spørg</button>
+          <button id="pdfTab" role="tab" type="button" data-i18n="book">Bogen</button>
+        </div>
+        <div id="pdfTitle" class="grow small muted"></div>
+        <div id="askSpacer" class="grow"></div>
+        <a id="pdfTabLink" class="btn ghost sm" target="_blank" rel="noopener" data-i18n="openInTab">Åbn i ny fane</a>
+        <button id="expandBtn" class="icon-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="expandIcon" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
+        </button>
+        <button id="closeBookBtn" class="icon-btn" type="button" aria-label="Luk bogen" title="Luk" data-i18n-aria-label="closeBook" data-i18n-title="close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div id="askView">
+        <div class="ask-scroll">
+          <div class="row" style="flex-wrap: nowrap;">
+            <input id="q" class="field" type="text" placeholder="Fx: Hvad er en egenværdi?" aria-label="Dit spørgsmål til bogen" data-i18n-placeholder="askHint" data-i18n-aria-label="yourQuestion">
+            <button id="askBtn" class="btn primary" type="button" data-i18n="ask">Spørg</button>
+          </div>
+          <div id="qaList"></div>
+        </div>
+        <div id="askFoot" class="ask-foot">
+          <button id="clearQaBtn" class="btn ghost sm" type="button" data-i18n="clearQa">Slet spørgsmål</button>
+        </div>
+      </div>
+      <div id="pdfView">
+        <div id="pdfEmpty" class="empty" style="padding: 16px;" data-i18n="pdfEmpty">Klik på en kildehenvisning i en opgave, et hint eller et svar for at åbne bogen her.</div>
+        <div id="pdfError" class="notice error"></div>
+        <div id="pdfBox" aria-label="Kursusbogen" data-i18n-aria-label="courseBook"><div class="pdfViewer"></div></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // Shorthand for document.getElementById.
+    function $(id) { return document.getElementById(id); }
+
+    // The page's language, "da" or "en", picked with the flags and remembered in this browser.
+    var LANG_KEY = "ovelsesrum_lang";
+    var LANG = "da";
+    try { if (localStorage.getItem(LANG_KEY) === "en") LANG = "en"; } catch (e) { }
+
+    // Every text on the page as [Danish, English]; {0} is filled in by t().
+    var TEXT = {
+      title: ["Øvelsesrum", "Practice room"],
+      showSide: ["Vis dine opgaver", "Show your problems"],
+      yourProblems: ["Dine opgaver", "Your problems"],
+      course: ["Kursus", "Course"],
+      allCourses: ["Alle kurser", "All courses"],
+      source: ["Hvor kommer opgaven fra?", "Where does the problem come from?"],
+      topicTab: ["Øv et emne", "Practise a topic"],
+      ownTab: ["Min egen opgave", "My own problem"],
+      topic: ["Emne", "Topic"],
+      topicHint: ["Vælg et kapitel, eller skriv hvad du vil øve", "Pick a chapter, or type what you want to practise"],
+      chapters: ["Kapitler", "Chapters"],
+      newProblem: ["Ny opgave", "New problem"],
+      newOwn: ["Indsæt en ny opgave", "Paste a new problem"],
+      book: ["Bogen", "Book"],
+      language: ["Sprog", "Language"],
+      hideSide: ["Skjul dine opgaver", "Hide your problems"],
+      hide: ["Skjul", "Hide"],
+      deleteHistory: ["Slet historik", "Delete history"],
+      deleteWarning: ["Alle opgaver, svar og spørgsmål til bogen slettes fra denne browser. Det kan ikke fortrydes.",
+        "All problems, answers and questions to the book are deleted from this browser. This cannot be undone."],
+      deleteAll: ["Slet alt", "Delete all"],
+      cancel: ["Annuller", "Cancel"],
+      ownHead: ["Ny opgave · din egen opgave", "New problem · your own problem"],
+      ownHint: ["Indsæt opgaveteksten eller et skærmbillede her …", "Paste the problem text or a screenshot here …"],
+      startOwn: ["Start på opgaven", "Start the problem"],
+      emptyProblem: ["Vælg et emne og tryk \"Ny opgave\", eller indsæt din egen opgave.", "Pick a topic and press \"New problem\", or paste your own problem."],
+      yourAnswer: ["Dit svar", "Your answer"],
+      answerHint: ["Skriv din udregning og dit resultat her …", "Write your working and your result here …"],
+      check: ["Tjek mit svar", "Check my answer"],
+      help: ["Hjælp", "Help"],
+      solution: ["Løsning", "Solution"],
+      understood: ["Har du forstået løsningen? Prøv en opgave af samme type, før du går videre.",
+        "Do you understand the solution? Try a problem of the same type before you move on."],
+      trySimilar: ["Prøv en lignende opgave", "Try a similar problem"],
+      ask: ["Spørg", "Ask"],
+      openInTab: ["Åbn i ny fane", "Open in new tab"],
+      closeBook: ["Luk bogen", "Close the book"],
+      close: ["Luk", "Close"],
+      askHint: ["Fx: Hvad er en egenværdi?", "E.g.: What is an eigenvalue?"],
+      yourQuestion: ["Dit spørgsmål til bogen", "Your question to the book"],
+      clearQa: ["Slet spørgsmål", "Delete questions"],
+      pdfEmpty: ["Klik på en kildehenvisning i en opgave, et hint eller et svar for at åbne bogen her.",
+        "Click a source link in a problem, a hint or an answer to open the book here."],
+      courseBook: ["Kursusbogen", "The course book"],
+      problem: ["Opgave", "Problem"],
+      solved: ["✓ Løst", "✓ Solved"],
+      noProblems: ["Ingen opgaver endnu.", "No problems yet."],
+      stillWorking: ["arbejder stadig …", "still working …"],
+      noConnection: ["Ingen forbindelse til serveren. Tjek din internetforbindelse.", "No connection to the server. Check your internet connection."],
+      serverError: ["Der skete en fejl på serveren.", "Something went wrong on the server."],
+      wentWrong: ["Det gik galt", "Something went wrong"],
+      tryAgain: ["Prøv igen", "Try again"],
+      lockSolution: ["Tjek et forsøg for at se løsningen.", "Check an attempt to see the solution."],
+      openHintFirst: ["Åbn hint {0} først.", "Open hint {0} first."],
+      lockHint: ["Tjek et forsøg for at åbne hint {0}.", "Check an attempt to unlock hint {0}."],
+      narrower: ["Gør smallere", "Make narrower"],
+      wider: ["Gør bredere", "Make wider"],
+      needTopic: ["Vælg et afsnit eller skriv et emne først.", "Pick a section or type a topic first."],
+      needText: ["Indsæt opgaveteksten eller et billede først.", "Paste the problem text or an image first."],
+      attachImage: ["Vedhæft billede", "Attach image"],
+      attachTip: ["Vedhæft billede · eller Ctrl+V", "Attach image · or Ctrl+V"],
+      removeImage: ["Fjern billedet", "Remove the image"],
+      ownNoteHint: ["Står der flere opgaver i billedet, så skriv hvilken, fx: opgave 3b", "If the image holds several problems, write which one, e.g.: problem 3b"],
+      readingImage: ["Læser billedet …", "Reading the image …"],
+      imageType: ["Billedet skal være PNG, JPEG, GIF eller WebP.", "The image must be PNG, JPEG, GIF or WebP."],
+      imageTooLarge: ["Billedet er for stort.", "The image is too large."],
+      imageUnreadable: ["Billedet kunne ikke åbnes.", "The image could not be opened."],
+      noProblemInImage: ["Der blev ikke fundet en opgave i billedet.", "No problem was found in the image."],
+      needAnswer: ["Skriv dit svar, før du tjekker det.", "Write your answer before you check it."],
+      gettingReady: ["Gør opgaven klar …", "Getting the problem ready …"],
+      problemReady: ["✓ Opgave klar", "✓ Problem ready"],
+      makingProblem: ["Laver en opgave …", "Making a problem …"],
+      problemMade: ["✓ Opgave lavet", "✓ Problem made"],
+      preparingSolution: ["Forbereder løsningen …", "Preparing the solution …"],
+      solutionReady: ["✓ Løsning klar", "✓ Solution ready"],
+      makingHint: ["Laver hint {0} …", "Making hint {0} …"],
+      waitingSolution: ["Venter på løsningen …", "Waiting for the solution …"],
+      checking: ["Tjekker dit svar …", "Checking your answer …"],
+      lookingUp: ["Slår op i bogen …", "Looking it up in the book …"],
+      emptyProblemReply: ["Opgaven kom tom tilbage.", "The problem came back empty."],
+      emptySolution: ["Løsningen kom tom tilbage.", "The solution came back empty."],
+      fromBook: ["Fra bogen", "From the book"],
+      partlyBook: ["Delvist fra bogen", "Partly from the book"],
+      notInBook: ["Ikke fundet i bogen", "Not found in the book"],
+      pdfError: ["Bogen kunne ikke vises her. Prøv \"Åbn i ny fane\".", "The book could not be shown here. Try \"Open in new tab\"."],
+      whatIs: ["Hvad er {0}?", "What is {0}?"],
+      ownLabel: ["din egen opgave", "your own problem"],
+      similarLabel: ["lignende opgave", "similar problem"]
+    };
+
+    // The text for key in the page's language, with {0} replaced by n.
+    function t(key, n) {
+      var pair = TEXT[key] || [key, key];
+      return (LANG === "en" ? pair[1] : pair[0]).replace("{0}", n);
+    }
+
+    // Problem labels are saved in Danish and translated for display.
+    var LABELS = { "din egen opgave": "ownLabel", "lignende opgave": "similarLabel" };
+    function labelText(label) { return LABELS[label] ? t(LABELS[label]) : label; }
+
+    // Write the page's fixed texts in the chosen language and redraw what is made in script.
+    function applyLanguage() {
+      document.documentElement.lang = LANG;
+      document.title = t("title");
+      document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+      ["placeholder", "aria-label", "title"].forEach(function (attr) {
+        document.querySelectorAll("[data-i18n-" + attr + "]").forEach(function (el) {
+          el.setAttribute(attr, t(el.getAttribute("data-i18n-" + attr)));
+        });
+      });
+      document.querySelectorAll("[data-i18n-tip]").forEach(function (el) { el.dataset.tip = t(el.dataset.i18nTip); });
+      document.querySelectorAll("#langSwitch button").forEach(function (b) {
+        b.setAttribute("aria-current", String(b.dataset.lang === LANG));
+      });
+      if ($("problemText").classList.contains("muted") && !state.busy) $("problemText").textContent = t("emptyProblem");
+      setCourse(chosenCourse);
+      renderQa();
+      render();
+    }
+
+    // Page state; render() draws the page from it.
+    var state = {
+      mode: "topic",      // "topic" or "own"
+      drafting: false,    // pasting an own problem
+      sideOpen: true,
+      drawer: false,      // phone sidebar
+      expanded: false,
+      bookTab: "ask",     // "ask" or "pdf"
+      bookOpen: false,    // narrow-screen book panel
+      topic: "",          // topic request the problem was made from; empty for an own problem
+      label: "",          // shown after "Opgave · "
+      problem: "",
+      key: "",            // answer key, made in the background
+      busy: false,        // a problem or its key is being made
+      checking: false,
+      attempted: false,   // an answer has been checked; unlocks the help
+      attempt: "",        // the answer last checked; hints are made from it
+      hints: [],          // hint texts opened so far, in order
+      hintBusy: false,
+      solutionShown: false,
+      solutionWait: false, // the solution was asked for and its key is still being made
+      verdict: "",        // text of the latest assessment
+      answer: "",
+      course: "",         // course the problem was made in
+      qa: [],             // book questions, one conversation across problems: {q, a, coverage}, oldest first
+      asking: false,
+      pdf: "",            // book link shown in the Bogen tab
+      pdfError: "",
+      history: [],        // saved problems, oldest first; each holds the WORK_FIELDS
+      current: -1,        // index in history of the problem on screen
+      confirmDelete: false,
+      status: "",
+      statusDone: "",     // stages finished in the current wait, e.g. "✓ Opgave lavet · 6s"
+      notice: ""          // a short note, e.g. why a button is locked
+    };
+
+    // The work on one problem, as saved in the history.
+    var WORK_FIELDS = ["mode", "topic", "label", "problem", "key", "attempted", "attempt", "hints", "solutionShown", "verdict", "answer", "course"];
+    var STORAGE_KEY = "ovelsesrum_v1";
+    var MAX_HISTORY = 100;
+
+    // Merge a change into the state, save it and redraw.
+    function setState(patch) {
+      Object.assign(state, patch);
+      save();
+      render();
+    }
+
+    // Copy the problem on screen into the history and store the history in this browser only.
+    function save() {
+      if (state.current >= 0) {
+        var entry = {};
+        WORK_FIELDS.forEach(function (f) { entry[f] = state[f]; });
+        state.history[state.current] = entry;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ history: state.history, current: state.current, sideOpen: state.sideOpen, qa: state.qa }));
+      } catch (e) { }
+    }
+
+    // The saved history, or nothing when there is none or storage is blocked.
+    function loadSaved() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; }
+    }
+
+    // Something is being made for the problem on screen, so it must not be swapped out.
+    function working() { return state.busy || state.checking || state.hintBusy || state.asking; }
+
+    // Add the problem now on screen to the history; the oldest go when it is full.
+    function addToHistory(problem) {
+      var history = state.history.concat([{}]).slice(-MAX_HISTORY);
+      setState({ history: history, current: history.length - 1, problem: problem, course: course() });
+    }
+
+    // A concept marked by the backend for a look-up in the book, written [[concept]].
+    var TERM_RE = /\[\[([^\[\]\n]+)\]\]/g;
+
+    // The text without the [[concept]] markers, as sent on to the other endpoints.
+    function plain(text) { return (text || "").replace(TERM_RE, "$1"); }
+
+    // A short plain-text start of a problem for the sidebar.
+    function snippet(text) {
+      return plain(text).replace(/\$+|\\[a-zA-Z]+|[{}*#]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+    }
+
+    // Draw the "Dine opgaver" list, newest first.
+    function renderHistory() {
+      var items = state.history.map(function (e, i) {
+        var label = labelText(e.label);
+        var name = e.topic && e.topic === e.label ? label : label ? label[0].toUpperCase() + label.slice(1) : t("problem");
+        var verdict = e.verdict ? verdictOf(e.verdict) : null;
+        var solved = verdict && verdict.cls === "right";
+        return '<button type="button" class="history-item' + (i === state.current ? " current" : "") + '" data-index="' + i + '">' +
+          '<span class="what"><span class="name">' + escapeHtml(name) + "</span>" +
+          '<span class="title">' + escapeHtml(snippet(e.problem || "")) + "</span></span>" +
+          (solved ? '<span class="badge success">' + t("solved") + "</span>" : "") +
+          "</button>";
+      });
+      $("historyList").innerHTML = items.length ? items.reverse().join("") : '<div class="empty">' + t("noProblems") + "</div>";
+    }
+
+    // Escape text for use in HTML content and attribute values.
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, function (c) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+      });
+    }
+
+    // The tab a saved problem was made in; problems saved before the tab was kept go by their label.
+    function entryMode(entry) {
+      return entry.mode || (entry.label === "din egen opgave" ? "own" : "topic");
+    }
+
+    // Show tab `mode` with the last problem made in it, or empty when none has been made there yet.
+    function switchTab(mode) {
+      if (mode === state.mode || working()) return;
+      for (var i = state.history.length - 1; i >= 0; i--) {
+        if (entryMode(state.history[i]) === mode) {
+          openFromHistory(i);
+          return;
+        }
+      }
+      clearWork();
+      showEmptyProblem();
+      setState({ mode: mode, topic: "", label: "", drafting: mode === "own" });
+    }
+
+    // The problem area as on a fresh page, with the hint on how to get a problem.
+    function showEmptyProblem() {
+      $("problemText").textContent = t("emptyProblem");
+      $("problemText").classList.add("muted");
+    }
+
+    // Put a saved problem back on screen with its answer, assessment, hints and solution.
+    function openFromHistory(i) {
+      if (working() || !state.history[i]) return;
+      var entry = state.history[i];
+      clearWork();
+      state.current = i;
+      Object.assign(state, { hints: [], verdict: "", answer: "", attempted: false, attempt: "", solutionShown: false }, entry, { mode: entryMode(entry), qa: state.qa });
+      if (entry.course) setCourse(entry.course);
+      if (entry.course) loadChapters();
+      $("answer").value = state.answer;
+      fitField($("answer"));
+      showProblem(state.problem, true);
+      if (state.verdict) showVerdict(state.verdict, true);
+      state.hints.forEach(function (text, n) {
+        var body = stepBody(n + 1);
+        body.innerHTML = renderMarkdown(hintBody(text));
+        typeset(body);
+      });
+      collapsed = { 1: true, 2: true, 3: true, 4: true };
+      if (state.solutionShown) {
+        $("solutionText").innerHTML = renderMarkdown(state.key);
+        typeset($("solutionText"));
+      }
+      renderQa();
+      setState({ drafting: false, drawer: false, notice: "" });
+      if (!state.key) makeMissingKey();  // the page was closed before the key was ready
+    }
+
+    // Make the key for a restored problem that has none.
+    async function makeMissingKey() {
+      $("problemError").innerHTML = "";
+      setState({ busy: true });
+      try {
+        keyPromise = makeKey();
+        await keyPromise;
+      } catch (e) {
+        errorBox($("problemError"), e, makeMissingKey);
+      } finally {
+        setState({ busy: false, status: "" });
+      }
+    }
+
+    // Delete the whole history from this browser and start over.
+    function deleteHistory() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
+      state.qa = [];
+      renderQa();
+      clearWork();
+      showEmptyProblem();
+      state.history = [];
+      state.current = -1;
+      setState({ topic: "", label: "", confirmDelete: false });
+    }
+
+    var lastEvent = 0;   // when the last streamed event came in
+
+    // Write a wait line in el: a pulsing dot, the text and the seconds waited.
+    function showWait(el, text) {
+      var now = Date.now();
+      if (el.dataset.text !== text) el.dataset.since = now;
+      el.dataset.text = text;
+      el.classList.toggle("waiting", !!text);
+      if (!text) { el.textContent = ""; return; }
+      var since = Number(el.dataset.since);
+      var waited = Math.floor((now - since) / 1000);
+      var line = text;
+      if (waited >= 5) line += " · " + waited + "s";
+      if (now - Math.max(lastEvent, since) >= 5000) line += " · " + t("stillWorking");
+      el.textContent = line;
+    }
+
+    // Redraw the wait lines every second so the time moves.
+    setInterval(function () {
+      document.querySelectorAll(".waiting").forEach(function (el) { showWait(el, el.dataset.text); });
+    }, 1000);
+
+    // Fill box with a help box holding only a wait line, until its text comes.
+    function waitBox(box, label, text) {
+      box.innerHTML = '<div class="verdict"><span class="badge accent">' + label + '</span><p class="small"></p></div>';
+      showWait(box.querySelector("p"), text);
+    }
+
+    // An error whose message is written for the student.
+    function studentError(message) {
+      var e = new Error(message);
+      e.forStudent = true;
+      return e;
+    }
+
+    // A failure as a sentence for the student; the technical message goes to the console.
+    function errorText(e) {
+      console.error(e);
+      if (e && e.forStudent) return e.message;
+      if (e instanceof TypeError) return t("noConnection");
+      return t("serverError");
+    }
+
+    // Fill box with a failure and a "Prøv igen" button that calls retry when nothing else is running.
+    function errorBox(box, e, retry) {
+      box.innerHTML = '<div class="verdict error" role="alert"><span class="badge danger">' + t("wentWrong") + "</span><p>" +
+        escapeHtml(errorText(e)) + '</p><button type="button" class="btn sm">' + t("tryAgain") + "</button></div>";
+      box.querySelector("button").addEventListener("click", function () { if (!working()) retry(); });
+    }
+
+    // Why hint `level` (4 for the solution) cannot be opened yet; empty when it can.
+    function lockReason(level) {
+      if (level === 4) return state.attempted ? "" : t("lockSolution");
+      if (hintOpenable(level) || state.hints.length >= level) return "";
+      return state.attempted ? t("openHintFirst", level - 1) : t("lockHint", level);
+    }
+
+    // Grow a text field with its text, up to a limit; then it scrolls.
+    function fitField(ta) {
+      ta.style.height = "auto";
+      ta.style.height = Math.min(ta.scrollHeight, 260) + "px";
+    }
+
+    // Fill box with only a wait line, until its text comes.
+    function waitLine(box, text) {
+      box.innerHTML = '<p class="small"></p>';
+      showWait(box.firstChild, text);
+    }
+
+    var collapsed = {};  // help steps (1-3 hints, 4 the solution) the student folded away
+    var pending = {};    // hint levels being made, or failed, before the hint is saved
+
+    // The row of help step `level` (1-3 hints, 4 the solution) and the box its text goes in.
+    function stepItem(level) { return document.querySelector('.accordion-item[data-level="' + level + '"]'); }
+    function stepBody(level) { return level === 4 ? $("solutionText") : stepItem(level).querySelector(".accordion-body"); }
+
+    // Draw the help steps: locked ones show why, made ones open under their row unless folded.
+    function renderSteps() {
+      for (var level = 1; level <= 4; level++) {
+        var head = stepItem(level).querySelector(".accordion-head");
+        var made = level === 4 ? state.solutionShown || state.solutionWait : state.hints.length >= level || !!pending[level];
+        var reason = state.problem && !made ? lockReason(level) : "";
+        head.classList.toggle("locked", !!reason);
+        head.querySelector(".note").textContent = reason;
+        head.disabled = !state.problem || (!made && level < 4 && state.hintBusy);
+        head.setAttribute("aria-expanded", String(made && !collapsed[level]));
+        stepItem(level).classList.toggle("open", made && !collapsed[level]);
+      }
+    }
+
+    // A bubble over any element with data-tip, while the pointer or keyboard focus is on it.
+    function initTips() {
+      var bubble = null;
+      var owner = null;
+      function tipOf(node) { return node && node.closest ? node.closest("[data-tip]") : null; }
+      function hide() {
+        if (bubble) bubble.remove();
+        bubble = owner = null;
+      }
+      function show(el) {
+        hide();
+        owner = el;
+        bubble = document.createElement("div");
+        bubble.className = "tip-bubble";
+        bubble.textContent = el.dataset.tip;
+        document.body.appendChild(bubble);
+        var r = el.getBoundingClientRect();
+        var b = bubble.getBoundingClientRect();
+        var top = r.top - b.height - 6;
+        if (top < 4) top = r.bottom + 6;  // no room above
+        bubble.style.top = top + "px";
+        bubble.style.left = Math.max(4, Math.min(r.left + r.width / 2 - b.width / 2, innerWidth - b.width - 4)) + "px";
+      }
+      document.addEventListener("mouseover", function (e) {
+        var el = tipOf(e.target);
+        if (el && el !== owner) show(el);
+      });
+      document.addEventListener("mouseout", function (e) { if (owner && tipOf(e.relatedTarget) !== owner) hide(); });
+      document.addEventListener("focusin", function (e) {
+        var el = tipOf(e.target);
+        if (el) show(el);
+      });
+      document.addEventListener("focusout", hide);
+      document.addEventListener("click", hide);
+    }
+
+    // Below this width the sidebar is a drawer (same width as the CSS media query).
+    var PHONE = matchMedia("(max-width: 767px)");
+    // Below this width the book panel opens over the page (same width as the CSS media query).
+    var NARROW = matchMedia("(max-width: 1099px)");
+
+    // Show and hide the parts of the page that depend on the state.
+    function render() {
+      var topic = state.mode === "topic";
+      $("topicTab").setAttribute("aria-selected", String(topic));
+      $("ownTab").setAttribute("aria-selected", String(!topic));
+      $("topicTab").disabled = !topic && working();
+      $("ownTab").disabled = topic && working();
+      $("topicRow").hidden = !topic;
+      $("ownRow").hidden = topic;
+
+      var phone = PHONE.matches;
+      $("side").hidden = !phone && !state.sideOpen;
+      $("side").classList.toggle("open", phone && state.drawer);
+      var narrow = NARROW.matches;
+      $("scrim").hidden = !(phone && state.drawer) && !(narrow && state.bookOpen);
+      $("rail").hidden = phone || state.sideOpen;
+
+      $("draft").hidden = !state.drafting;
+      $("imagePreview").hidden = !ownImage;
+      $("ownText").placeholder = t(ownImage ? "ownNoteHint" : "ownHint");
+      $("working").hidden = state.drafting;
+      $("checkBtn").disabled = !state.problem || state.checking;
+      renderSteps();
+      $("similarBtn").disabled = working();
+      $("similarRow").hidden = !state.solutionShown;
+      $("newProblemBtn").disabled = working();
+      $("useOwnBtn").disabled = working();
+
+      renderHistory();
+      $("sideFoot").hidden = !state.history.length && !state.confirmDelete;
+      $("deleteBtn").hidden = !state.history.length || state.confirmDelete;
+      $("confirmDelete").hidden = !state.confirmDelete;
+      $("doDeleteBtn").disabled = working();
+
+      $("problemLabel").textContent = state.label ? t("problem") + " · " + labelText(state.label) : t("problem");
+      showWait($("status"), state.status);
+      $("statusDone").textContent = state.statusDone;
+      $("notice").textContent = state.notice;
+      $("notice").hidden = !state.notice;
+
+      $("askBtn").disabled = state.asking;
+      $("clearQaBtn").disabled = state.asking || !state.qa.length;
+
+      var onPdf = state.bookTab === "pdf";
+      $("bookPane").hidden = narrow && !state.bookOpen;
+      $("bookPane").classList.toggle("wide", state.expanded);
+      $("askTab").setAttribute("aria-selected", String(!onPdf));
+      $("pdfTab").setAttribute("aria-selected", String(onPdf));
+      $("askView").hidden = onPdf;
+      $("pdfView").hidden = !onPdf;
+      $("askSpacer").hidden = onPdf;
+      $("askFoot").hidden = !state.qa.length;
+      $("pdfTitle").hidden = !onPdf;
+      $("pdfTabLink").hidden = !onPdf || !state.pdf;
+      $("pdfEmpty").hidden = !!state.pdf;
+      $("pdfError").textContent = state.pdfError;
+      $("pdfError").hidden = !state.pdfError;
+      $("pdfBox").hidden = !state.pdf || !!state.pdfError;
+      $("expandBtn").hidden = narrow;
+      $("expandIcon").setAttribute("d", state.expanded ? "M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" : "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7");
+      $("expandBtn").title = state.expanded ? t("narrower") : t("wider");
+      $("expandBtn").setAttribute("aria-label", $("expandBtn").title);
+      $("closeBookBtn").hidden = !narrow;
+    }
+
+    var courses = [];      // course names from the backend
+    var chosenCourse = ""; // empty for all courses
+    var chapterList = [];  // chapter titles of the chosen course's books
+
+    // The chosen course; empty for all courses.
+    function course() { return chosenCourse; }
+
+    // Choose a course and show it on the course button.
+    function setCourse(name) {
+      chosenCourse = name;
+      $("courseLabel").textContent = name || t("allCourses");
+    }
+
+    // A drop-down list under a control; open() takes [{value, label, selected}] and a pick calls onPick.
+    function Menu(el, onPick) {
+      var items = [], active = -1;
+      function draw() {
+        el.innerHTML = items.map(function (item, i) {
+          return '<div class="menu-item' + (i === active ? " active" : "") + '" role="option" data-i="' + i + '"' +
+            (item.selected ? ' aria-selected="true"' : "") + ' title="' + escapeHtml(item.label) + '">' + escapeHtml(item.label) + "</div>";
+        }).join("");
+        el.hidden = !items.length;
+        if (el.children[active]) el.children[active].scrollIntoView({ block: "nearest" });
+      }
+      var menu = {
+        open: function (list) {
+          items = list;
+          active = list.findIndex(function (item) { return item.selected; });
+          draw();
+        },
+        close: function () { items = []; active = -1; draw(); },
+        isOpen: function () { return items.length > 0; },
+        move: function (step) {
+          if (!items.length) return;
+          active = (active + step + items.length) % items.length;
+          draw();
+        },
+        // Pick the highlighted row; false when none is highlighted.
+        pick: function () {
+          var item = items[active];
+          if (!item) return false;
+          menu.close();
+          onPick(item.value);
+          return true;
+        }
+      };
+      el.addEventListener("mousedown", function (e) {
+        e.preventDefault();  // the control keeps the focus
+        var row = e.target.closest(".menu-item");
+        if (!row) return;
+        var item = items[Number(row.dataset.i)];
+        menu.close();
+        onPick(item.value);
+      });
+      return menu;
+    }
+
+    var courseMenu = null;   // set up in boot()
+    var chapterMenu = null;
+
+    // Open the course list with the chosen course marked.
+    function openCourses() {
+      courseMenu.open([""].concat(courses).map(function (name) {
+        return { value: name, label: name || t("allCourses"), selected: name === chosenCourse };
+      }));
+    }
+
+    // Open the chapters that match what is typed in the Emne field; all of them when it is empty or a chapter.
+    function openChapters() {
+      var typed = $("topic").value.trim().toLowerCase();
+      var all = !typed || chapterList.some(function (title) { return title.toLowerCase() === typed; });
+      chapterMenu.open(chapterList.filter(function (title) {
+        return all || title.toLowerCase().indexOf(typed) >= 0;
+      }).map(function (title) { return { value: title, label: title }; }));
+    }
+
+    // Split a server-sent event block into its name and JSON data.
+    function parseSSEBlock(block) {
+      var eventName = "message";
+      var dataLines = [];
+      block.split("\n").forEach(function (line) {
+        if (line.startsWith("event:")) eventName = line.slice(6).trim();
+        else if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
+      });
+      if (!dataLines.length) return null;
+      try {
+        return { event: eventName, data: JSON.parse(dataLines.join("\n")) };
+      } catch (e) { return null; }
+    }
+
+    // POST a JSON body to a streaming endpoint and call onEvent(name, data) for each event.
+    async function postStream(url, body, onEvent) {
+      body = Object.assign({ language: LANG === "en" ? "English" : "Danish" }, body);
+      var response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status + ": " + (await response.text()));
+
+      var reader = response.body.getReader();
+      var decoder = new TextDecoder();
+      var buffer = "";
+      while (true) {
+        var result = await reader.read();
+        buffer += result.done ? decoder.decode() : decoder.decode(result.value, { stream: true });
+        buffer = buffer.replace(/\r\n/g, "\n");
+        var boundary;
+        while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+          var parsed = parseSSEBlock(buffer.slice(0, boundary));
+          buffer = buffer.slice(boundary + 2);
+          if (!parsed) continue;
+          if (parsed.event === "error") throw new Error((parsed.data && parsed.data.message) || "Fejl fra serveren");
+          lastEvent = Date.now();
+          onEvent(parsed.event, parsed.data);
+        }
+        if (result.done) break;
+      }
+    }
+
+    // Markdown to HTML, with the LaTeX kept out of the markdown parser.
+    function renderMarkdown(text) {
+      if (!text) return "";
+      var math = [];
+      text = text.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)/g, function (m) {
+        math.push(plain(m));
+        return "%%MATH" + (math.length - 1) + "%%";
+      });
+      text = text.replace(TERM_RE, function (_, term) {
+        return '<a href="#" class="term" data-term="' + escapeHtml(term) + '">' + escapeHtml(term) + "</a>";
+      });
+      var html = marked.parse(text, { breaks: true });
+      return html.replace(/%%MATH(\d+)%%/g, function (_, i) { return math[i].replace(/</g, "&lt;"); });
+    }
+
+    // Typeset the math in one element once MathJax has loaded.
+    function typeset(el) {
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetClear([el]);
+        MathJax.typesetPromise([el]).catch(function () { });
+      }
+    }
+
+    // Show text as the problem; the math is typeset when final is true.
+    function showProblem(text, final) {
+      var el = $("problemText");
+      el.classList.remove("muted");
+      el.innerHTML = renderMarkdown(text);
+      if (final) typeset(el);
+    }
+
+    // Make a new problem on the topic in the Emne field.
+    function newProblem() {
+      var topic = $("topic").value.trim();
+      if (!topic) {
+        setState({ notice: t("needTopic") });
+        return;
+      }
+      makeProblem(topic, "", topic);
+    }
+
+    var IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+    var MAX_IMAGE_BYTES = 25 * 1024 * 1024;  // before scaling down; the server takes up to 8 MB
+    var MAX_IMAGE_SIDE = 1600;               // pixels on the long side of the image that is sent
+    var ownImage = null;                     // image attached to the own problem; read in place of pasted text
+    var ownImageUrl = "";                    // object URL of ownImage for its thumbnail
+
+    // Attach file as the own problem's image, or with null take the image away; the thumbnail follows.
+    function setOwnImage(file) {
+      if (ownImageUrl) URL.revokeObjectURL(ownImageUrl);
+      ownImage = file;
+      ownImageUrl = file ? URL.createObjectURL(file) : "";
+      if (file) $("imageThumb").src = ownImageUrl;
+      else $("imageThumb").removeAttribute("src");
+      render();
+    }
+
+    // Attach file as the own problem's image, or tell the student why it cannot be used.
+    function attachImage(file) {
+      if (IMAGE_TYPES.indexOf((file.type || "").split(";")[0].toLowerCase()) < 0) {
+        setState({ notice: t("imageType") });
+        return;
+      }
+      if (!file.size || file.size > MAX_IMAGE_BYTES) {
+        setState({ notice: t(file.size ? "imageTooLarge" : "imageUnreadable") });
+        return;
+      }
+      setOwnImage(file);
+      setState({ notice: "" });
+    }
+
+    // The image to send: the file itself when it is small, else scaled to MAX_IMAGE_SIDE as JPEG.
+    async function shrinkImage(file) {
+      var bitmap;
+      try {
+        bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      } catch (e) {
+        throw studentError(t("imageUnreadable"));
+      }
+      var scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && file.size <= 2 * 1024 * 1024) {
+        bitmap.close();
+        return file;
+      }
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      return new Promise(function (resolve) { canvas.toBlob(resolve, "image/jpeg", 0.9); });
+    }
+
+    // The problem in an image as Markdown with LaTeX; note says which problem or part to take.
+    async function readImage(file, note) {
+      var form = new FormData();
+      form.append("image", await shrinkImage(file), file.name || "image");
+      form.append("note", note);
+      var response = await fetch("/rag2/read-problem", { method: "POST", body: form });
+      if (response.status === 413) throw studentError(t("imageTooLarge"));
+      if (response.status === 415) throw studentError(t("imageType"));
+      if (response.status === 422) throw studentError(t("noProblemInImage"));
+      if (!response.ok) throw new Error("/read-problem replied " + response.status);
+      return (await response.json()).problem;
+    }
+
+    // Start on a problem the student pasted, as text or as an image; only its answer key is made.
+    async function startOwn() {
+      var text = $("ownText").value.trim();
+      var image = ownImage;
+      if (!text && !image) {
+        setState({ notice: t("needText") });
+        return;
+      }
+      clearWork();
+      setState({ topic: "", label: "din egen opgave", drafting: false, busy: true, status: t(image ? "readingImage" : "gettingReady") });
+      if (!image) showProblem(text, false);  // the pasted text shows at once; the formatted version replaces it
+      var start = Date.now();
+      try {
+        if (image) {
+          try {
+            text = await readImage(image, text);
+          } catch (e) {
+            setState({ drafting: true, notice: errorText(e) });
+            return;
+          }
+        } else {
+          text = await formatProblem(text);
+        }
+        $("ownText").value = "";
+        fitField($("ownText"));
+        setOwnImage(null);
+        showProblem(text, true);
+        addToHistory(text);
+        setState({ statusDone: t("problemReady") + took(start) });
+        prefetchHint();
+        keyPromise = makeKey();
+        await keyPromise;
+      } catch (e) {
+        errorBox($("problemError"), e, makeMissingKey);  // the problem is on screen; only its key failed
+      } finally {
+        setState({ busy: false, status: "" });
+      }
+    }
+
+    // Pasted text with its math rewritten as LaTeX; the text as pasted if that fails.
+    async function formatProblem(text) {
+      try {
+        var response = await fetch("/rag2/format-problem", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ problem: text })
+        });
+        if (!response.ok) return text;
+        return (await response.json()).problem || text;
+      } catch (e) { return text; }
+    }
+
+    // Make a new problem of the same type as the current one.
+    function similarProblem() {
+      makeProblem(state.topic || plain(state.problem), plain(state.problem), state.topic || "lignende opgave");
+    }
+
+    // Clear the screen for the next problem; its saved work and the Spørg tab's questions are kept.
+    function clearWork() {
+      keyPromise = null;
+      nextHint = null;
+      state.current = -1;
+      $("answer").value = "";
+      fitField($("answer"));
+      $("feedback").innerHTML = "";
+      for (var level = 1; level <= 3; level++) stepBody(level).innerHTML = "";
+      collapsed = {};
+      pending = {};
+      $("solutionText").innerHTML = "";
+      $("problemText").innerHTML = "";
+      $("problemError").innerHTML = "";
+      Object.assign(state, { problem: "", key: "", attempted: false, attempt: "", hints: [], solutionShown: false, solutionWait: false, verdict: "", answer: "", notice: "", statusDone: "" });
+      render();
+    }
+
+    // Make a problem on a topic, then its answer key; a previous problem keeps the new one of the same type.
+    async function makeProblem(topic, previous, label) {
+      clearWork();
+      setState({ topic: topic, label: label, busy: true, status: t("makingProblem") });
+      $("main").scrollTop = 0;
+      var start = Date.now();
+
+      try {
+        var raw = "";
+        var body = { question: topic, course: course(), mark_terms: true };
+        if (previous) body.previous_problem = previous;
+        await postStream("/rag2/problem", body, function (event, data) {
+          if (event === "token") {
+            raw += data.content || "";
+            showProblem(raw, false);
+          } else if (event === "problem_done" && data.problem) {
+            raw = data.problem;
+          }
+        });
+        if (!raw.trim()) throw studentError(t("emptyProblemReply"));
+        showProblem(raw, true);
+        addToHistory(raw);
+        setState({ statusDone: t("problemMade") + took(start) });
+        prefetchHint();
+        keyPromise = makeKey();
+        await keyPromise;
+      } catch (e) {
+        errorBox($("problemError"), e, state.problem ? makeMissingKey : function () { makeProblem(topic, previous, label); });
+      } finally {
+        setState({ busy: false, status: "" });
+      }
+    }
+
+    // The whole seconds since start, as " · 6s".
+    function took(start) { return " · " + Math.round((Date.now() - start) / 1000) + "s"; }
+
+    // Solve the current problem in the background; the key is used to check answers.
+    async function makeKey() {
+      var start = Date.now();
+      setState({ status: t("preparingSolution") });
+      var key = "";
+      await postStream("/rag2/calculate-answer",
+        { problem: plain(state.problem), topic_question: state.topic, course: state.course || course(), mark_terms: true },
+        function (event, data) {
+          if (event === "token") key += data.content || "";
+          else if (event === "solution_done" && data.answer) key = data.answer;
+        });
+      if (!key.trim()) throw studentError(t("emptySolution"));
+      setState({ key: key, statusDone: (state.statusDone ? state.statusDone + " · " : "") + t("solutionReady") + took(start) });
+    }
+
+    var keyPromise = null; // the key being made, so a check can wait for it
+
+    // Hint 1 is always open; later hints need a checked attempt and the hint before them.
+    function hintOpenable(level) {
+      return level === 1 || (state.attempted && state.hints.length >= level - 1);
+    }
+
+    // Draw one help box (assessment, hint or solution) as a badge plus markdown.
+    function helpBox(label, text) {
+      return '<div class="verdict"><span class="badge accent">' + label + "</span>" + renderMarkdown(text) + "</div>";
+    }
+
+    // Drop the "**Hint:**" heading the hint prompts start with.
+    function hintBody(text) {
+      return text.replace(/^\s*\*\*Hint:?\*\*:?\s*/i, "");
+    }
+
+    // Make hint `level` from the earlier hints and the latest checked attempt; onText gets the streamed text.
+    async function hintRequest(level, onText) {
+      var body = { problem: plain(state.problem), hint_level: level, course: course(), previous_hints: state.hints.map(plain) };
+      if (state.attempt) {
+        body.student_answer = state.attempt;
+        body.assessment = state.verdict;
+      }
+      var text = "";
+      await postStream("/rag2/hint", body, function (event, data) {
+        if (event === "token") {
+          text += data.content || "";
+          if (onText) onText(text);
+        } else if (event === "done" && data.hint) {
+          text = data.hint;  // with the source links
+        }
+      });
+      return text;
+    }
+
+    var nextHint = null; // the next hint, made in the background: {level, problem, attempt, promise}
+
+    // Prefetch the next hint in the background; a newer call replaces it.
+    function prefetchHint() {
+      var level = state.hints.length + 1;
+      if (level > 3 || !state.problem) return;
+      var promise = hintRequest(level);
+      promise.catch(function () { });  // a failed hint is made again when opened
+      nextHint = { level: level, problem: state.problem, attempt: state.attempt, promise: promise };
+    }
+
+    // The hint made in the background, if it is hint `level` for this problem and the latest attempt.
+    function takeNextHint(level) {
+      var made = nextHint;
+      nextHint = null;
+      if (!made || made.level !== level || made.problem !== state.problem || made.attempt !== state.attempt) return null;
+      return made.promise;
+    }
+
+    // A click on help step `level`: a step already shown folds or unfolds, otherwise it is made.
+    function clickStep(level) {
+      var shown = level === 4 ? state.solutionShown || state.solutionWait : state.hints.length >= level || !!pending[level];
+      if (shown) {
+        collapsed[level] = !collapsed[level];
+        render();
+      } else if (level === 4) {
+        showSolution();
+      } else {
+        openHint(level);
+      }
+    }
+
+    // Make hint `level` in its own row; a hint made in advance shows at once.
+    async function openHint(level) {
+      if (state.hints.length >= level) return;
+      var reason = lockReason(level);
+      if (reason) {
+        setState({ notice: reason });
+        return;
+      }
+      var box = stepBody(level);
+      waitLine(box, t("makingHint", level));
+      pending[level] = true;
+      collapsed[level] = false;
+      setState({ hintBusy: true, notice: "", statusDone: "" });
+      function draw(text) { box.innerHTML = renderMarkdown(hintBody(text)); }
+      try {
+        var text = "";
+        var made = takeNextHint(level);
+        if (made) text = await made.catch(function () { return ""; });
+        if (!text) text = await hintRequest(level, draw);  // none made in advance, or it failed
+        draw(text);
+        typeset(box);
+        delete pending[level];
+        setState({ hints: state.hints.concat([text]) });
+        if (state.attempted) prefetchHint();
+      } catch (e) {
+        errorBox(box, e, function () { openHint(level); });
+      } finally {
+        setState({ hintBusy: false });
+      }
+    }
+
+    // Show the answer key as the solution under its row; it needs a checked attempt.
+    async function showSolution() {
+      var reason = lockReason(4);
+      if (reason) {
+        setState({ notice: reason });
+        return;
+      }
+      collapsed[4] = false;
+      if (!state.key) {
+        waitLine($("solutionText"), t("waitingSolution"));
+        setState({ solutionWait: true, notice: "" });
+        try { await keyPromise; } catch (e) { }
+        setState({ solutionWait: false });
+        if (!state.key) return;  // making the key failed; the box under the problem says so
+      }
+      $("solutionText").innerHTML = renderMarkdown(state.key);
+      setState({ solutionShown: true, notice: "" });
+      typeset($("solutionText"));
+    }
+
+    // Read the verdict from the first line of an assessment ("**Resultat:** Delvist korrekt").
+    function verdictOf(text) {
+      var first = text.trim().split("\n")[0].toLowerCase();
+      if (/delvis|partial/.test(first)) return { cls: "partial", label: "Delvist korrekt" };
+      if (/forkert|incorrect|wrong/.test(first)) return { cls: "wrong", label: "Forkert" };
+      if (/korrekt|correct/.test(first)) return { cls: "right", label: "Korrekt" };
+      return null;
+    }
+
+    // Draw the assessment box; the verdict line is left out, the feedback speaks for itself.
+    function showVerdict(text, final) {
+      var body = verdictOf(text) ? text.trim().split("\n").slice(1).join("\n") : text;
+      var box = $("feedback");
+      box.innerHTML = helpBox("Feedback", body);
+      if (final) typeset(box);
+    }
+
+    // Assess the student's answer against the answer key.
+    async function checkAnswer() {
+      var answer = $("answer").value.trim();
+      if (!answer) {
+        setState({ notice: t("needAnswer") });
+        return;
+      }
+      setState({ checking: true, notice: "", statusDone: "" });
+      var box = $("feedback");
+      try {
+        if (!state.key) {
+          waitBox(box, "Feedback", t("waitingSolution"));
+          await keyPromise;
+        }
+        waitBox(box, "Feedback", t("checking"));
+        var text = "";
+        await postStream("/rag2/assess",
+          { problem: plain(state.problem), generated_answer: plain(state.key), student_answer: answer, course: course() },
+          function (event, data) {
+            if (event === "token") {
+              text += data.content || "";
+              showVerdict(text, false);
+            }
+          });
+        showVerdict(text, true);
+        setState({ attempted: true, attempt: answer, verdict: text });
+        var verdict = verdictOf(text);
+        if (!verdict || verdict.cls !== "right") prefetchHint();
+      } catch (e) {
+        errorBox(box, e, checkAnswer);
+      } finally {
+        setState({ checking: false });
+      }
+    }
+
+    // A question reduced to its words, so the same question asked twice is found.
+    function sameQuestion(q) {
+      return q.toLowerCase().replace(/[?.!\s]+/g, " ").trim();
+    }
+
+    // How much of an answer came from the book, as a badge.
+    function coverageChip(coverage) {
+      var labels = { full: t("fromBook"), partial: t("partlyBook"), none: t("notInBook") };
+      var tones = { full: "success", partial: "warning", none: "" };
+      if (!labels[coverage]) return "";
+      return '<span class="badge ' + tones[coverage] + '">' + labels[coverage] + "</span>";
+    }
+
+    // One question with its answer, as a card.
+    function qaCard(item) {
+      return '<div class="question">' + escapeHtml(item.q) + "</div>" + renderMarkdown(item.a) + coverageChip(item.coverage);
+    }
+
+    // Draw the book questions on screen, newest first.
+    function renderQa() {
+      var list = $("qaList");
+      list.innerHTML = state.qa.map(function (item) {
+        return '<div class="qa">' + qaCard(item) + "</div>";
+      }).reverse().join("");
+      typeset(list);
+    }
+
+    // Answer a question from the course book with /ask-stream; a repeated question is shown again.
+    async function askBook() {
+      var q = $("q").value.trim();
+      if (!q || state.asking) return;
+      var seen = state.qa.map(function (item) { return sameQuestion(item.q); }).indexOf(sameQuestion(q));
+      if (seen >= 0) {
+        $("q").value = "";
+        var card = $("qaList").children[state.qa.length - 1 - seen];
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        card.classList.add("flash");
+        setTimeout(function () { card.classList.remove("flash"); }, 1500);
+        return;
+      }
+      setState({ asking: true, notice: "" });
+      var box = document.createElement("div");
+      box.className = "qa";
+      box.innerHTML = '<div class="question">' + escapeHtml(q) + '</div><p class="small"></p>';
+      showWait(box.querySelector("p"), t("lookingUp"));
+      $("qaList").prepend(box);
+      try {
+        var item = { q: q, a: "", coverage: "" };
+        var history = state.qa.map(function (prev) { return { question: prev.q, answer: prev.a }; });
+        await postStream("/rag2/ask-stream",
+          { question: q, course: course(), include_extra: false, chat_mode: history.length > 0, history: history },
+          function (event, data) {
+            if (event === "token") {
+              item.a += data.content || "";
+              box.innerHTML = qaCard({ q: q, a: item.a.replace(/\n?\s*COVERAGE:[\s\S]*$/i, "") });
+            } else if (event === "notes_done") {
+              item.a = data.answer || item.a;  // cleaned, with the page links
+              item.coverage = data.coverage || "";
+            }
+          });
+        $("q").value = "";
+        state.qa = state.qa.concat([item]);
+        renderQa();
+      } catch (e) {
+        box.className = "";
+        errorBox(box, e, function () { box.remove(); $("q").value = q; askBook(); });
+      } finally {
+        setState({ asking: false });
+      }
+    }
+
+    // Open a book link (/notes/<course>/<book>.pdf#page=N&view=FitH,y&chunk=i) in the Bogen tab of the book panel.
+    function openPdf(href) {
+      var url = new URL(href, location.href);
+      $("pdfTitle").textContent = decodeURIComponent(url.pathname.split("/").pop()).replace(/\.pdf$/i, "");
+      $("pdfTabLink").href = url.href;
+      setState({ pdf: url.href, pdfError: "", bookTab: "pdf", bookOpen: true });
+      showBook(url).catch(function (e) {
+        console.error(e);
+        setState({ pdfError: t("pdfError") });
+      });
+    }
+
+    // The book is drawn with pdf.js, so the page can scroll to where the cited passage starts.
+    var PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/";
+    var KEY = 32, STEP = 8, TAIL = 8;  // how much of a passage's opening and close is looked for, and in what steps
+    var book = { ready: null, viewer: null, linkService: null, pdfjs: null, task: null, doc: null, file: "", target: null, chunks: {} };
+
+    // Loads pdf.js and sets up the viewer in the Bogen tab, once.
+    function bookViewer() {
+      if (book.ready) return book.ready;
+      book.ready = (async function () {
+        var css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = PDFJS + "web/pdf_viewer.css";
+        document.head.append(css);
+        var pdfjs = await import(PDFJS + "build/pdf.min.mjs");
+        pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "build/pdf.worker.min.mjs";
+        globalThis.pdfjsLib = pdfjs;
+        var web = await import(PDFJS + "web/pdf_viewer.mjs");
+        var eventBus = new web.EventBus();
+        book.pdfjs = pdfjs;
+        book.linkService = new web.PDFLinkService({ eventBus: eventBus });
+        book.viewer = new web.PDFViewer({ container: $("pdfBox"), eventBus: eventBus, linkService: book.linkService });
+        book.linkService.setViewer(book.viewer);
+        eventBus.on("pagesinit", function () {
+          book.viewer.currentScaleValue = "page-width";
+          goToTarget();
+        });
+        eventBus.on("textlayerrendered", function (e) { findStart(e.source, e.pageNumber); });
+        new ResizeObserver(function () {
+          if (book.doc && $("pdfBox").clientWidth) book.viewer.currentScaleValue = "page-width";
+        }).observe($("pdfBox"));
+      })();
+      book.ready.catch(function () { book.ready = null; });
+      return book.ready;
+    }
+
+    // A chunk's text, heading and pages from /chunk, fetched once; null when it cannot be had.
+    function fetchChunk(source, idx) {
+      var key = source + "#" + idx;
+      if (!book.chunks[key]) {
+        book.chunks[key] = fetch("/rag2/chunk?source=" + encodeURIComponent(source) + "&idx=" + idx)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+      return book.chunks[key];
+    }
+
+    // Shows a book link in the viewer: loads the book if it is another one, then goes to where the chunk starts.
+    async function showBook(url) {
+      var hash = new URLSearchParams(url.hash.slice(1));
+      var view = (hash.get("view") || "").split(",")[1];
+      var target = { page: Number(hash.get("page")) || 1, top: view ? Number(view) : null, chunk: null, shown: false };
+      book.target = target;
+      var idx = hash.get("chunk");
+      var source = decodeURIComponent(url.pathname.replace(/^\/notes\//, "")).replace(/\.pdf$/i, ".md");
+      var loads = await Promise.all([bookViewer(), idx === null ? null : fetchChunk(source, idx)]);
+      if (book.target !== target) return;  // another link was clicked meanwhile
+      var chunk = loads[1];
+      if (chunk && chunk.page) target.chunk = chunk;
+      document.querySelectorAll(".pdfBand").forEach(function (band) { band.remove(); });
+      if (url.pathname === book.file) {
+        if (book.doc) goToTarget();  // otherwise the book is still loading, and pagesinit goes there
+        return;
+      }
+      book.file = url.pathname;
+      book.doc = null;
+      var old = book.task;
+      var task = book.task = book.pdfjs.getDocument({ url: url.pathname, wasmUrl: PDFJS + "wasm/" });
+      var doc = await task.promise;
+      if (book.task !== task) return task.destroy();
+      book.doc = doc;
+      book.viewer.setDocument(doc);
+      book.linkService.setDocument(doc);
+      if (old) old.destroy();
+    }
+
+    // Scroll to the target's page (at the link's y when given), then to the matched chunk start if its text is drawn.
+    function goToTarget() {
+      var t = book.target;
+      if (!t || !book.doc) return;
+      var view = book.viewer.getPageView(Math.min(t.page, book.doc.numPages) - 1);
+      var y = 0;
+      if (t.top) y = view.viewport.convertToViewportPoint(0, view.viewport.viewBox[3] - t.top)[1];
+      $("pdfBox").scrollTop = view.div.offsetTop + y;
+      findStart(view, t.page);
+      if (t.chunk) chunkPages(t.chunk).forEach(function (n) {
+        if (n !== t.page && n <= book.doc.numPages) findStart(book.viewer.getPageView(n - 1), n);
+      });
+    }
+
+    // Mark the chunk's part of a drawn page with a margin line, and scroll to it on the linked page.
+    function findStart(pageView, pageNumber) {
+      var t = book.target;
+      var pages = t && t.chunk ? chunkPages(t.chunk) : [], pos = pages.indexOf(pageNumber);
+      if (pos < 0 || !pageView.textLayer) return;
+      var opens = pos === 0, closes = pos === pages.length - 1;
+      var runs = Array.from(pageView.textLayer.div.querySelectorAll("span")).filter(function (run) { return !run.childElementCount; });
+      var texts = runs.map(function (run) { return run.textContent || ""; });
+      var boxes = runs.map(function (run) { return run.getBoundingClientRect(); });
+      var want = cleanForMatch(pagePart(t.chunk, pageNumber));
+      var lines = bodyBoxes(boxes, texts, want, !opens, !closes);
+      if (opens || closes) {
+        var at = cited(texts, want);
+        if (!at) return;
+        var first = pageNumber === t.chunk.page ? labelRun(texts, at[0], t.chunk.heading) : at[0];
+        var found = boxes.slice(opens ? first : at[0], at[1] + 1).filter(function (box) { return box.height > 0; });
+        if (!found.length) return;
+        var top = opens ? found[0].top : -Infinity;
+        var bottom = closes ? Math.max.apply(null, found.map(function (box) { return box.bottom; })) : Infinity;
+        lines = lines.filter(function (box) { return box.top >= top - 1 && box.bottom <= bottom + 1; });
+      }
+      if (!lines.length) return;
+      drawBand(pageView.div, pageView.textLayer.div, lines, opens, closes);
+      if (t.shown || pageNumber !== t.page) return;
+      t.shown = true;
+      var box = $("pdfBox");
+      box.scrollTop += Math.min.apply(null, lines.map(function (line) { return line.top; })) - box.getBoundingClientRect().top - 24;
+    }
+
+    // The boxes of a page's text runs, optionally without the running header and footer.
+    function bodyBoxes(boxes, texts, want, header, footer) {
+      var runs = boxes.map(function (box, k) { return { box: box, text: texts[k] }; })
+        .filter(function (run) { return run.box.height > 0; });
+      function lineOf(edge) {
+        return runs.filter(function (run) { return Math.abs(run.box.top - edge.box.top) < edge.box.height / 2; });
+      }
+      function without(line) {
+        return runs.filter(function (run) { return line.indexOf(run) < 0; });
+      }
+      if (header && runs.length) {
+        runs = without(lineOf(runs.reduce(function (a, b) { return b.box.top < a.box.top ? b : a; })));
+      }
+      if (footer && runs.length) {
+        var foot = lineOf(runs.reduce(function (a, b) { return b.box.top > a.box.top ? b : a; }));
+        var rest = without(foot);
+        var tops = rest.map(function (run) { return run.box.top; }).sort(function (a, b) { return a - b; });
+        var gaps = tops.slice(1).map(function (top, k) { return top - tops[k]; })
+          .filter(function (gap) { return gap > 2; }).sort(function (a, b) { return a - b; });
+        var spacing = gaps.length ? gaps[gaps.length >> 1] : Infinity;
+        var text = squeeze(foot.map(function (run) { return run.text; }).join(""));
+        if (rest.length && text && squeeze(want).indexOf(text) < 0 && foot[0].box.top - tops[tops.length - 1] > 1.5 * spacing) runs = rest;
+      }
+      return runs.map(function (run) { return run.box; });
+    }
+
+    // The pages a chunk runs over, in order.
+    function chunkPages(chunk) {
+      var pages = (chunk.page_starts || []).map(function (start) { return start[1]; });
+      return pages.length ? pages : [chunk.page];
+    }
+
+    // Draw a margin bracket left of the given lines, positioned in percent of the text layer.
+    function drawBand(pageDiv, layer, lines, opens, closes) {
+      var old = pageDiv.querySelector(".pdfBand");
+      if (old) old.remove();
+      var page = layer.getBoundingClientRect(), pad = 0.004 * page.height, lead = 0.015 * page.height, gap = 0.08 * page.width;
+      var top = Math.min.apply(null, lines.map(function (r) { return r.top; }));
+      var bottom = Math.max.apply(null, lines.map(function (r) { return r.bottom; }));
+      var left = Math.min.apply(null, lines.map(function (r) { return r.left; }));
+      var band = document.createElement("div");
+      band.className = "pdfBand" + (opens ? " opens" : "") + (closes ? " closes" : "");
+      band.style.top = 100 * (top - page.top - lead) / page.height + "%";
+      band.style.height = 100 * (bottom - top + lead + pad) / page.height + "%";
+      band.style.left = 100 * Math.max(2, left - page.left - gap) / page.width + "%";
+      pageDiv.append(band);
+    }
+
+    // The part of a chunk on one of its pages, so a sentence repeated on another page is not matched here.
+    function pagePart(chunk, pageNumber) {
+      var starts = chunk.page_starts || [];
+      for (var i = 0; i < starts.length; i++) {
+        if (starts[i][1] === pageNumber) return chunk.text.slice(starts[i][0], i + 1 < starts.length ? starts[i + 1][0] : undefined);
+      }
+      return chunk.text;
+    }
+
+    var GREEK = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", zeta: "ζ", eta: "η",
+      theta: "θ", vartheta: "θ", iota: "ι", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ",
+      sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω", Gamma: "Γ", Delta: "Δ",
+      Theta: "Θ", Lambda: "Λ", Xi: "Ξ", Pi: "Π", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω" };
+    // commands the PDF prints as their own name
+    var NAMED = /^(?:a?(?:sin|cos|tan|cot|sec|csc)h?|arc(?:sin|cos|tan)|exp|log|ln|lg|det|dim|ker|lim|max|min|sup|inf|deg|gcd|arg|Re|Im)$/;
+
+    // Chunk text without what the PDF's text lacks: images, HTML tags and LaTeX, keeping Greek letters and function names.
+    function cleanForMatch(text) {
+      return text
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+        .replace(/\\(?:begin|end)\{[^}]*\}/g, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\\([a-zA-Z]+)/g, function (m, name) { return GREEK[name] || (NAMED.test(name) ? name : " "); });
+    }
+
+    // Lowercase letters and digits only, for comparing chunk and page text; NFKC splits ligatures ("ﬁ").
+    function squeeze(text) {
+      return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    }
+
+    // The first and last of the runs that the passage is drawn across, or null when its opening is nowhere in them.
+    function cited(runs, passage) {
+      var want = squeeze(passage);
+      if (!want) return null;
+      var page = "", owner = [];
+      runs.forEach(function (run, i) {
+        var s = squeeze(run);
+        page += s;
+        for (var k = 0; k < s.length; k++) owner.push(i);
+      });
+      var key = Math.min(KEY, want.length), start = -1;
+      for (var off = 0; start < 0 && off + key <= want.length; off += STEP) start = page.indexOf(want.slice(off, off + key));
+      for (var k = key - 1; start < 0 && k >= TAIL; k--) {
+        if (page.endsWith(want.slice(0, k))) start = page.length - k;
+      }
+      if (start < 0) return null;
+      var end = Math.min(page.length, start + want.length);
+      for (var back = want.length; back - key >= 0; back -= STEP) {
+        var at = page.indexOf(want.slice(back - key, back), start);
+        if (at >= 0) { end = at + key; break; }
+      }
+      return [owner[start], owner[end - 1]];
+    }
+
+    // The run holding a numbered block's label, which is printed above the text but is not in the chunk.
+    function labelRun(texts, first, heading) {
+      var label = /^[A-ZÆØÅ][a-zæøå]+ \d+(?:\.\d+)*/.exec((heading || "").replace(/<[^>]+>|\*\*/g, "").trim());
+      if (!label) return first;
+      var want = squeeze(label[0]), got = "";
+      for (var i = first - 1; i >= Math.max(0, first - 8); i--) {
+        got = squeeze(texts[i]) + got;
+        if (got.indexOf(want) >= 0) return i;
+      }
+      return first;
+    }
+
+    // Book links anywhere on the page open in the book panel; ctrl/cmd/shift-click still opens a new tab.
+    function catchBookLink(e) {
+      var link = e.target.closest("a[href]");
+      if (!link || link.id === "pdfTabLink") return;
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      var url = new URL(link.getAttribute("href"), location.href);
+      if (url.origin !== location.origin || !/^\/notes\/.+\.pdf$/i.test(url.pathname)) return;
+      e.preventDefault();
+      openPdf(url.href);
+    }
+
+    // A marked concept in the problem or solution is asked about in the Spørg tab.
+    function askTerm(e) {
+      var link = e.target.closest("a.term");
+      if (!link) return;
+      e.preventDefault();
+      if (state.asking) return;
+      setState({ bookTab: "ask", bookOpen: true });
+      $("q").value = t("whatIs", link.dataset.term);
+      askBook();
+    }
+
+    // Fill the course list from the backend.
+    async function loadCourses() {
+      try {
+        var response = await fetch("/courses");
+        if (!response.ok) return;
+        courses = await response.json();
+        setCourse(courses.indexOf(state.course) >= 0 ? state.course : chosenCourse);
+      } catch (e) { }
+      loadChapters();
+    }
+
+    // Fill the Emne suggestions with the chapters of the chosen course's books.
+    async function loadChapters() {
+      chapterList = [];
+      try {
+        var response = await fetch("/rag2/chapters?course=" + encodeURIComponent(course()));
+        if (!response.ok) return;
+        chapterList = await response.json();
+      } catch (e) { }
+    }
+
+    // A chapter picked for the previous course is cleared if the new course does not have it; own text is kept.
+    async function changeCourse() {
+      var picked = $("topic").value;
+      var isChapter = function () { return chapterList.indexOf(picked) >= 0; };
+      var wasChapter = isChapter();
+      await loadChapters();
+      if (wasChapter && !isChapter()) $("topic").value = "";
+    }
+
+    // Wire the buttons and draw the first view.
+    function boot() {
+      $("topicTab").addEventListener("click", function () { switchTab("topic"); });
+      $("ownTab").addEventListener("click", function () { switchTab("own"); });
+      $("newOwnBtn").addEventListener("click", function () { setState({ drafting: true }); });      $("hideSideBtn").addEventListener("click", function () {
+        setState(PHONE.matches ? { drawer: false } : { sideOpen: false });
+      });
+      $("showSideBtn").addEventListener("click", function () { setState({ sideOpen: true }); });
+      $("menuBtn").addEventListener("click", function () { setState({ drawer: true }); });
+      $("scrim").addEventListener("click", function () { setState({ drawer: false, bookOpen: false }); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && (state.drawer || state.bookOpen)) setState({ drawer: false, bookOpen: false });
+      });
+      PHONE.addEventListener("change", function () { setState({ drawer: false }); });
+      NARROW.addEventListener("change", function () { setState({ bookOpen: false }); });
+      $("bookBtn").addEventListener("click", function () { setState({ bookOpen: true }); });
+      $("closeBookBtn").addEventListener("click", function () { setState({ bookOpen: false }); });
+      $("askTab").addEventListener("click", function () { setState({ bookTab: "ask" }); });
+      $("pdfTab").addEventListener("click", function () { setState({ bookTab: "pdf" }); });
+      $("expandBtn").addEventListener("click", function () { setState({ expanded: !state.expanded }); });
+      $("newProblemBtn").addEventListener("click", newProblem);
+      courseMenu = Menu($("courseMenu"), function (name) {
+        if (name === chosenCourse) return;
+        setCourse(name);
+        changeCourse();
+      });
+      $("courseBtn").addEventListener("click", function () {
+        if (courseMenu.isOpen()) courseMenu.close(); else openCourses();
+      });
+      $("courseBtn").addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (courseMenu.isOpen()) courseMenu.move(e.key === "ArrowDown" ? 1 : -1); else openCourses();
+        } else if (e.key === "Enter" && courseMenu.isOpen()) {
+          e.preventDefault();
+          courseMenu.pick();
+        } else if (e.key === "Escape") {
+          courseMenu.close();
+        }
+      });
+      $("courseBtn").addEventListener("blur", function () { courseMenu.close(); });
+
+      chapterMenu = Menu($("chapterMenu"), function (title) { $("topic").value = title; });
+      $("topic").addEventListener("focus", openChapters);
+      $("topic").addEventListener("click", function () { if (!chapterMenu.isOpen()) openChapters(); });
+      $("topic").addEventListener("input", openChapters);
+      $("topic").addEventListener("blur", function () { chapterMenu.close(); });
+      $("checkBtn").addEventListener("click", checkAnswer);
+      $("steps").addEventListener("click", function (e) {
+        var head = e.target.closest(".accordion-head");
+        if (head && !head.disabled) clickStep(Number(head.dataset.level));
+      });
+      $("similarBtn").addEventListener("click", similarProblem);
+      $("useOwnBtn").addEventListener("click", startOwn);
+      $("attachBtn").addEventListener("click", function () { $("imageInput").click(); });
+      $("imageInput").addEventListener("change", function (e) {
+        if (e.target.files[0]) attachImage(e.target.files[0]);
+        e.target.value = "";  // so that picking the same file again fires change
+      });
+      $("removeImageBtn").addEventListener("click", function () { setOwnImage(null); });
+      $("ownText").addEventListener("input", function () { fitField($("ownText")); });
+      document.addEventListener("paste", function (e) {
+        var data = e.clipboardData;
+        var field = e.target.closest && e.target.closest("input, textarea, [contenteditable]");
+        if (!state.drafting || !data || (field && field !== $("ownText"))) return;
+        if (data.getData("text/plain").trim()) return;
+        for (var i = 0; i < data.items.length; i++) {
+          var file = data.items[i].kind === "file" ? data.items[i].getAsFile() : null;
+          if (file) {
+            e.preventDefault();
+            attachImage(file);
+            return;
+          }
+        }
+      });
+      $("draft").addEventListener("dragover", function (e) {
+        if (Array.prototype.indexOf.call(e.dataTransfer.types, "Files") < 0) return;
+        e.preventDefault();
+        $("draft").classList.add("dragging");
+      });
+      $("draft").addEventListener("dragleave", function (e) {
+        if (!$("draft").contains(e.relatedTarget)) $("draft").classList.remove("dragging");
+      });
+      $("draft").addEventListener("drop", function (e) {
+        $("draft").classList.remove("dragging");
+        if (!e.dataTransfer.files.length) return;
+        e.preventDefault();
+        attachImage(e.dataTransfer.files[0]);
+      });
+      $("topic").addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (chapterMenu.isOpen()) chapterMenu.move(e.key === "ArrowDown" ? 1 : -1); else openChapters();
+        } else if (e.key === "Escape") {
+          chapterMenu.close();
+        } else if (e.key === "Enter") {
+          if (chapterMenu.pick()) return;  // a highlighted chapter goes into the field first
+          chapterMenu.close();
+          if (!working()) newProblem();
+        }
+      });
+      $("answer").addEventListener("input", function () {
+        state.answer = $("answer").value;
+        fitField($("answer"));
+        save();
+      });
+      [["answer", "checkBtn"], ["ownText", "useOwnBtn"]].forEach(function (pair) {
+        $(pair[0]).addEventListener("keydown", function (e) {
+          if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
+          e.preventDefault();
+          if (!$(pair[1]).disabled) $(pair[1]).click();
+        });
+      });
+      initTips();
+      $("historyList").addEventListener("click", function (e) {
+        var item = e.target.closest(".history-item");
+        if (item) openFromHistory(Number(item.dataset.index));
+      });
+      $("deleteBtn").addEventListener("click", function () { setState({ confirmDelete: true }); });
+      $("cancelDeleteBtn").addEventListener("click", function () { setState({ confirmDelete: false }); });
+      $("doDeleteBtn").addEventListener("click", deleteHistory);
+      document.addEventListener("click", catchBookLink);
+      document.addEventListener("click", askTerm);
+      $("askBtn").addEventListener("click", askBook);
+      $("clearQaBtn").addEventListener("click", function () { setState({ qa: [] }); renderQa(); });
+      $("q").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") askBook();
+      });
+      $("langSwitch").addEventListener("click", function (e) {
+        var flag = e.target.closest("button[data-lang]");
+        if (!flag || flag.dataset.lang === LANG) return;
+        LANG = flag.dataset.lang;
+        try { localStorage.setItem(LANG_KEY, LANG); } catch (err) { }
+        applyLanguage();
+      });
+      applyLanguage();
+
+      var saved = loadSaved();
+      if (saved) {
+        state.history = saved.history || [];
+        state.sideOpen = saved.sideOpen !== false;
+        if (state.history[saved.current]) openFromHistory(saved.current);
+        state.qa = saved.qa || [];
+        renderQa();
+      }
+      render();
+      loadCourses();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  </script>
+</body>
+
+</html>
